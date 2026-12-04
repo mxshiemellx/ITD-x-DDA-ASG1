@@ -1,0 +1,308 @@
+:root {
+    --spruce: #17352d;
+    --spruce-deep: #0f2620;
+    --paper: #f6f7f3;
+    --surface: #ffffff;
+    --ink: #14201c;
+    --muted: #5f6d67;
+    --line: #cfd7d1;
+    --accent: #e9b824;
+    --accent-ink: #1a1405;
+    --focus: #1f6f5a;
+    --error: #b3261e;
+    --success: #1f6f5a;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #101a17;
+        --surface: #17231f;
+        --ink: #eef3ef;
+        --muted: #9fb0a8;
+        --line: #2f4039;
+        --focus: #6fd0b4;
+        --error: #ff9a90;
+        --success: #6fd0b4;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+}
+
+.page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+}
+
+/* Brand panel */
+.brand {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3rem;
+    background: var(--spruce);
+    color: #f3f6f2;
+}
+
+.brand::before,
+.brand::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.brand::before {
+    width: 30rem;
+    height: 30rem;
+    right: -10rem;
+    bottom: -12rem;
+    background: var(--accent);
+}
+
+.brand::after {
+    width: 18rem;
+    height: 18rem;
+    right: 6rem;
+    bottom: -9rem;
+    background: var(--spruce-deep);
+}
+
+.brand-name {
+    position: relative;
+    z-index: 1;
+    font-family: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.brand-copy {
+    position: relative;
+    z-index: 1;
+    max-width: 26rem;
+}
+
+.brand-copy h2 {
+    margin: 0 0 1rem;
+    font-family: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+    font-size: clamp(2.5rem, 4.5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+}
+
+.brand-copy p {
+    margin: 0;
+    color: #bcd0c7;
+}
+
+/* Form side */
+.panel {
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.5rem;
+}
+
+.login {
+    width: 100%;
+    max-width: 25rem;
+    animation: rise 0.5s ease-out both;
+}
+
+.login h1 {
+    margin: 0 0 0.35rem;
+    font-family: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.subtitle {
+    margin: 0 0 2rem;
+    color: var(--muted);
+}
+
+.field {
+    margin-bottom: 1.25rem;
+}
+
+.field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.4rem;
+}
+
+label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.link-button {
+    padding: 0;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--focus);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+input {
+    width: 100%;
+    padding: 0.8rem 0.95rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    transition: border-color 0.15s;
+}
+
+input:hover {
+    border-color: var(--muted);
+}
+
+input:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--focus) 35%, transparent);
+    outline-offset: 0;
+    border-color: var(--focus);
+}
+
+#password {
+    padding-right: 4.5rem;
+}
+
+.toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    padding: 0.35rem 0.6rem;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.toggle:hover {
+    color: var(--ink);
+}
+
+.toggle:focus-visible,
+.link-button:focus-visible,
+.submit:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--focus) 45%, transparent);
+    outline-offset: 2px;
+}
+
+.login-button {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.9rem;
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+}
+
+.submit:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+.submit:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.message {
+    min-height: 1.5rem;
+    margin: 1rem 0 0;
+    font-size: 0.9rem;
+    color: var(--error);
+}
+
+.message.success {
+    color: var(--success);
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login {
+        animation: none;
+    }
+}
+
+/* Mobile: brand panel becomes a slim header */
+@media (max-width: 760px) {
+    .page {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .brand {
+        padding: 1.5rem;
+    }
+
+    .brand-copy {
+        display: none;
+    }
+
+    .brand::before {
+        width: 12rem;
+        height: 12rem;
+        right: -4rem;
+        bottom: -7rem;
+    }
+
+    .brand::after {
+        width: 7rem;
+        height: 7rem;
+        right: 5rem;
+        bottom: -4.5rem;
+    }
+}

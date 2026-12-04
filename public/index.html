@@ -1,0 +1,93 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+        <title>Log in</title>
+        <!-- <link rel="stylesheet" href="style.css"> -->
+    </head>
+
+    <body>
+        <div class="page">
+            <aside class="brand">
+                <span class="brand-name">Kele</span>
+                <div class="brand-copy">
+                    <h2>Good to see you again.</h2>
+                    <p>Log in to pick up where you left off.</p>
+                </div>
+            </aside>
+            <section class="panel">
+                <div id="login-screen" class="card">
+                    <h1>Log in</h1>
+                    <p class="subtitle">Use the email and password for your account.</p>
+                    <form id="frmLogin" novalidate>
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="login-email">Email</label>
+                            </div>
+                            <input type="email" id="login-email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                        </div>
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="login-password">Password</label>
+                                <button type="button" class="link-button">Forgot password?</button>
+                            </div>
+                            <div class="input-wrap">
+                                <input type="password" id="login-password" name="password" placeholder="password"  autocomplete="current-password" required>
+                                <button type="button" class="toggle">Show</button>
+                            </div>
+                        </div>
+                        <label class="check"><input id="remember" type="checkbox" checked> Keep me logged in</label>
+                        <button type="button" id="login-button" class="button">Log in</button>
+                    </form>
+                    <p class="switch">New here? <button type="button" id="show-signup" class="btn-link">Sign up</button></p>
+                </div>
+                <div id="signup-screen" class="card" hidden>
+                    <h1>Sign Up</h1>
+                    <p class="subtitle">Create an account to get started.</p>
+                    <form id="signup-form" novalidate>
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="signup-email">Email</label>
+                            </div>
+                            <input type="email" id="signup-email" name="email" placeholder="you@example.com"  autocomplete="email" required>
+                        </div>
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="username">Username</label>
+                            </div>
+                            <input type="username" id="signup-username" name="username" placeholder="abcd1234" required>
+                        </div>
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="signup-password">Password</label>
+                            </div>
+                            <div class="input-wrap">
+                                <input type="password" id="signup-password" name="password" placeholder="password"  autocomplete="new-password" required>
+                                <button type="button" id="toggle" class="toggle">Show</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="confirm-password">Confirm Password</label>
+                            </div>
+                            <div class="input-wrap">
+                                <input type="confirmpassword" id="confirm-signup-password" name="confirmpassword" placeholder="password"  autocomplete="new-password" required>
+                                <button type="button" id="toggle-confirm" class="toggle">Show</button>
+                            </div>
+                        </div>
+                        <button type="button" id="signup-button" class="btn-primary">Create Account</button>
+                    </form>
+                    <div class="field">
+                        <p class="switch">Already have an account? <button type="button" id="show-login" class="btn-link">Log in</button></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <script type="module" src="database.js"></script>
+        <script type="module" src="view.js"></script>
+    </body>
+</html>
