@@ -1,93 +1,80 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-        <title>Log in</title>
-        <!-- <link rel="stylesheet" href="style.css"> -->
+        <title>BakeLab · Bake KELE pineapple tarts together</title>
+        <link rel="stylesheet" href="style.css">
     </head>
 
     <body>
-        <div class="page">
-            <aside class="brand">
-                <span class="brand-name">Kele</span>
-                <div class="brand-copy">
-                    <h2>Good to see you again.</h2>
-                    <p>Log in to pick up where you left off.</p>
+        <header>
+            <nav class="navbar">
+                <ul class="nav-links left-links">
+                    <li><a href="learn.html">Learn</a></li>
+                    <li><a href="#play" data-play>Play</a></li>
+                </ul>
+                <a href="index.html" class="logo">
+                    <img src="/images/kele logo transparent.png" alt="KELE logo">
+                </a>
+                <ul class="nav-links right-links">
+                    <li><a href="https://kele.sg" target="_blank" rel="noopener">Shop</a></li>
+                    <li id="nav-account"><a href="login.html">Login</a></li>
+                </ul>
+            </nav>
+        </header>
+        <main>
+            <section class="hero">
+                <div>
+                    <p class="eyebrow">BakeLab AR x KELE</p>
+                    <h1>Bake Singapore's favourite pineapple tart, <em>together.</em></h1>
+                    <p class="lead">One phone is your kitchen, Your friends' phones are the pantry. 
+                        Follow six steps, from the first pineapple slice to a golden bake.
+                    </p>
+                    <div class="hero-cta">
+                        <a class="btn" href="#play" data-play>Play now</a>
+                        <a class="btn btn-ghost" href="learn.html">Learn the steps</a>
+                    </div>
                 </div>
-            </aside>
-            <section class="panel">
-                <div id="login-screen" class="card">
-                    <h1>Log in</h1>
-                    <p class="subtitle">Use the email and password for your account.</p>
-                    <form id="frmLogin" novalidate>
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="login-email">Email</label>
-                            </div>
-                            <input type="email" id="login-email" name="email" placeholder="you@example.com" autocomplete="email" required>
-                        </div>
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="login-password">Password</label>
-                                <button type="button" class="link-button">Forgot password?</button>
-                            </div>
-                            <div class="input-wrap">
-                                <input type="password" id="login-password" name="password" placeholder="password"  autocomplete="current-password" required>
-                                <button type="button" class="toggle">Show</button>
-                            </div>
-                        </div>
-                        <label class="check"><input id="remember" type="checkbox" checked> Keep me logged in</label>
-                        <button type="button" id="login-button" class="button">Log in</button>
-                    </form>
-                    <p class="switch">New here? <button type="button" id="show-signup" class="btn-link">Sign up</button></p>
+                <div class="hero-art" aria-hidden="true">
+                    <div class="tart"></div>
+                    <div class="ticket">
+                        <p>Session Code</p>
+                        <div class="ticket-code"><span>K</span><span>7</span><span>Q</span><span>M</span></div>
+                        <p>3 friends in the pantry</p>
+                    </div>
+                    <div class="float-chip">Butter · needed now</div>
                 </div>
-                <div id="signup-screen" class="card" hidden>
-                    <h1>Sign Up</h1>
-                    <p class="subtitle">Create an account to get started.</p>
-                    <form id="signup-form" novalidate>
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="signup-email">Email</label>
-                            </div>
-                            <input type="email" id="signup-email" name="email" placeholder="you@example.com"  autocomplete="email" required>
-                        </div>
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="username">Username</label>
-                            </div>
-                            <input type="username" id="signup-username" name="username" placeholder="abcd1234" required>
-                        </div>
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="signup-password">Password</label>
-                            </div>
-                            <div class="input-wrap">
-                                <input type="password" id="signup-password" name="password" placeholder="password"  autocomplete="new-password" required>
-                                <button type="button" id="toggle" class="toggle">Show</button>
-                            </div>
-                        </div>
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="confirm-password">Confirm Password</label>
-                            </div>
-                            <div class="input-wrap">
-                                <input type="confirmpassword" id="confirm-signup-password" name="confirmpassword" placeholder="password"  autocomplete="new-password" required>
-                                <button type="button" id="toggle-confirm" class="toggle">Show</button>
-                            </div>
-                        </div>
-                        <button type="button" id="signup-button" class="btn-primary">Create Account</button>
-                    </form>
-                    <div class="field">
-                        <p class="switch">Already have an account? <button type="button" id="show-login" class="btn-link">Log in</button></p>
+            </section>
+
+            <section class="band alt">
+                <div class="band-inner">
+                    <h2>How a bake session works</h2>
+                    <div class="titles">
+                        <article class="tile"><div class="num">1</div><h3>The chef starts a kitchen</h3><p>Open BakeLab AR on one phone. It shows a 4-character session code.</p></article>
+                        <article class="tile"><div class="num">2</div><h3>Friends join the pantry</h3><p>Press Play, type the code and choose an ingredient. Your screen becomes its marker.</p></article>
+                        <article class="tile"><div class="num">3</div><h3>Point, add, bake</h3><p>The chef scans each marker in turn. Your card lights up when it's your turn.</p></article>
                     </div>
                 </div>
             </section>
-        </div>
+            <section class="band">
+                <div class="band-inner story">
+                    <div>
+                        <p class="eyebrow">The real thing</p>
+                        <h2>From a Jurong West bakery to a Chinatown icon</h2>
+                        <p>Since 1983, KELE has baked pineapple tarts from a family recipe. When you're done baking your own, taste the original.</p>
+                        <a class="btn" href="https://kele.sg" target="_blank" rel="noopener">Shop KELE</a>
+                    </div>
+                    <div class="badge-1983" aria-hidden="true"><div><small>Since</small>1983</div></div>
+                </div>
+            </section>
+        </main>
+        <footer class="footer">BakeLab AR is a student concept inspired by KELE. It is not an official KELE product.</footer>
 
-        <script type="module" src="database.js"></script>
-        <script type="module" src="view.js"></script>
+        <script type="module" src="nav.js"></script>
+        <script type="module" src="play.js"></script>
     </body>
 </html>

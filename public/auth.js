@@ -4,28 +4,19 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
   sendPasswordResetEmail,
-  sendEmailVerification,
   updateProfile,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-import { app, createPlayer, updatePlayer, deletePlayer } from "./database.js";
+import { app, createPlayer } from "./database.js";
 
 const auth = getAuth(app);
 
-function logError(error) {
-  console.log(`ErrorCode: ${error.code}, Message: ${error.message}`);
-}
-
 export function onUser(callback) {
-  return onAuthStateChanged(auth, (currentUser) => {
-    if (currentUser) {
-      console.log(
-        `(OnAuthStateChanged) Current user is logged in: ${currentUser.email} :: ${currentUser.uid}`,
-      );
-    }
-    callback(currentUser);
-  });
+  return onAuthStateChanged(auth, callback);
 }
 
 export function friendlyError(error) {
@@ -40,10 +31,10 @@ export function friendlyError(error) {
       return "An account with that email already exists. Try logging in.";
     case "auth/weak-password":
       return "Choose a stronger password (at least 8 characters).";
+    case "auth/operation-not-allowed":
+      return "Email and password sign-in is not enabled for this project.";
     case "auth/too-many-requests":
       return "Too many attempts. Wait a few minutes and try again.";
-    case "auth/requires-recent-login":
-      return "For security, please log in again and retry.";
     case "auth/network-request-failed":
       return "Can't reach the server. Check your connection.";
     default:
@@ -51,18 +42,33 @@ export function friendlyError(error) {
   }
 }
 
-export function createUser(email, password, displayName) {
-  console.log("creating the user");
+// create player (signup)
+export function createUser(username, email, password) {
   return createUserWithEmailAndPassword(auth, email, password)
     .then((userCredential) => {
       const user = userCredential.user;
-      console.log("user is now signed in");
-      return updateProfile(user, { displayName: displayName }).then(() =>
-        createPlayer(user.uid, displayName, email),
+      return updateProfile(user, { displayName: username }).then(() =>
+        createPlayer(user.uid, username),
       );
     })
-    .catch((error) => {
-      logError(error);
-      throw error;
-    });
+    .catch(logError);
+}
+
+// read player (login, logout)
+export function logIn(email, password, remember) {
+  return setPersistence(
+    auth,
+    remember ? browserLocalPersistence : browserSessionPersistence,
+  )
+    .then(() => signInWithEmailAndPassword(auth, email, password))
+    .catch(logError);
+}
+
+export function logOut() {
+  return signOut(auth);
+}
+
+// update (forgot password)
+export function sendPasswordReset(email) {
+  return sendPasswordResetEmail(auth, email);
 }

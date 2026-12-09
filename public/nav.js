@@ -1,0 +1,61 @@
+// turns login link into profile dropdown once someone is logged in.
+
+import { logOut } from "./auth";
+
+const slot = document.getElementById("nav-account");
+const loginLink = slot.innerHTML;
+
+function showProfile(user) {
+  const name = user.displayName || user.email.split("@")[0];
+  try {
+    localStorage.setItem("bakelabName", name);
+  } catch (error) {}
+
+  slot.innerHTML = `
+        <div class="profile">
+            <button type="button" class="profile-btn" aria-haspopup="true" aria-expanded="false">
+                <span class="avatar"></span><span class="profile-name"></span>
+            </button>
+            <div class="profile menu" hidden>
+                <a href="account.html">My account</a>
+                <button type="button" id="nav=logout">Log out</button>
+            </div>
+        </div>`;
+  slot.querySelector(".avatar").textContent = name[0].toUpperCase();
+  slot.querySelector(".profile-name").textContent = name;
+
+  const button = slot.querySelector(".profile-btn");
+  const menu = slot.querySelector(".profile-menu");
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+  };
+
+  button.addEventListener("click", () => setOpen(menu.hidden));
+  document.addEventListener("click", (e) => {
+    if (!slot.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !menu.hidden) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  slot.querySelector("#nav-logout").addEventListener("click", () => {
+    import("./auth.js")
+      .then(({ logOut }) => logOut())
+      .then(() => (window.location.href = "index.html"));
+  });
+}
+
+import("./auth.js")
+  .then(({ onUser }) => {
+    onUser((user) => {
+      if (user) {
+        showProfile(user);
+      } else {
+        slot.innerHTML = loginLink;
+      }
+    });
+  })
+  .catch((error) => console.log(`nav: could not load auth.js: ${error}`));

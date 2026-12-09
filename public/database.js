@@ -1,10 +1,8 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getDatabase,
   ref,
-  child,
   push,
   get,
   set,
@@ -16,72 +14,67 @@ import { firebaseConfig } from "./config.js";
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
 const db = getDatabase(app);
 
-document.getElementById("signup-button").addEventListener("click", signup);
+export { app };
 
-function signup() {
-  const email = document.getElementById("signup-email").value;
-  const username = document.getElementById("signup-username").value;
-  const password = document.getElementById("signup-password").value;
-  const confirmpassword = document.getElementById(
-    "confirm-signup-password",
-  ).value;
-  console.log(email, username, password, confirmpassword);
+function logError(name, error) {
+  console.log(`${name} error: ${error}`);
+  throw error;
 }
 
-// turns a snapshot of {id: data} into an array of [{id: ...data}]
-function toArray(snapshot) {
-  const items = [];
-  snapshot.forEach((child) => {
-    items.push({ id: child.key, ...child.val() });
-  });
-  return items;
+// players
+export function createPlayer(userId, username) {
+  return set(ref(db, `players/${userId}`), {
+    username: username,
+    createAt: Date.now(),
+    totalBakes: 0,
+    bestStars: 0,
+  }).catch((error) => logError("createPlayer", error));
 }
 
-export function createPlayer(userId, displayName, email) {
-  const currentTimestamp = new Date().getTime();
-  let playerData = {
-    active: true,
-    createdOn: currentTimestamp,
-    displayName: displayName,
-    email: email,
-    lastLoggedIn: currentTimestamp,
-    updatedOn: currentTimestamp,
-    userName: email.split("@")[0],
-  };
-  return set(ref(db, `players/${userId}`), playerData)
-    .then(() => console.log(`createPlayer: saved ${userId}`))
-    .catch((error) => {
-      console.error(`createPlayer error: ${error}`);
-      throw error;
-    });
-}
-
+// returns player's data or null if no record
 export function readPlayer(userId) {
   return get(ref(db, `players/${userId}`))
-    .then((snapshot) => {
-      if (snapshot.exists()) {
-        return { id: snapshot.key, ...snapshot.val() };
-      }
-      return null;
-    })
-    .catch((error) => {
-      console.error(`readPlayer error: ${error}`);
-      throw error;
-    });
+    .then((snapshot) => (snapshot.exists() ? snapshot.val() : null))
+    .catch((error) => logError("readPlayer", error));
 }
 
-export function getPlayerData(callback) {
-  const playersRef = ref(db, "players");
-  return onValue(playersRef, (snapshot) => {
-    if (snapshot.exists()) {
-      try {
-        callback(toArray(snapshot));
-      } catch (error) {
-        console.error(`getPlayerData callback error: ${error}`);
-      }
-    }
-  });
+// returns the kitchen or null if no record
+export function getKitchen(code) {
+  return get(ref(db, `kitchen/${code}`))
+    .then((snapshot) => (snapshot.exists() ? snapshot.val() : null))
+    .catch((error) => logError("getKitchen", error));
+}
+
+//live updates and returns an unsubscribe function
+export function watchKitchen(code, callback) {
+  return onValue(
+    ref(db, `kitchen/${code}`),
+    (snapshot) => callback(snapshot.exists() ? snapshot.val() : null),
+    (error) => console.log(`watchKitchen error: ${error}`),
+  );
+}
+
+export function joinKitchen(code, name, ingredient) {
+  const helperRef = push(ref(db, `kitchen/${code}/helpers`));
+  return set(helperRef, {
+    name: name,
+    ingredient: ingredient,
+    joinedAt: Date.now(),
+  })
+    .then(() => helperRef.key)
+    .catch((error) => logError("joinKitchen", error));
+}
+
+export function switchIngredient(code, helperKey, ingredients) {
+  return update(ref(db, `kitchen/${code}/helpers/${helperKey}`), {
+    ingredient: ingredient,
+  }).catch((error) => logError("switchIngredient", error));
+}
+
+export function leaveKitchen(code, helperKey) {
+  return remove(ref(db, `kitchen?${code}/helpers/${helperKey}`)).catch(
+    (error) => logError("leaveKitchen", error),
+  );
 }

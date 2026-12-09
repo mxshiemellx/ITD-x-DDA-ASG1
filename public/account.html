@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+        <title>BakeLab · Bake KELE pineapple tarts together</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+        <header>
+            <nav class="navbar">
+                <ul class="nav-links left-links">
+                    <li><a href="learn.html">Learn</a></li>
+                    <li><a href="#play" data-play>Play</a></li>
+                </ul>
+                <a href="index.html" class="logo">
+                    <img src="/images/kele logo transparent.png" alt="KELE logo">
+                </a>
+                <ul class="nav-links right-links">
+                    <li><a href="https://kele.sg" target="_blank" rel="noopener">Shop</a></li>
+                    <li id="nav-account"><a href="login.html">Login</a></li>
+                </ul>
+            </nav>
+        </header>
+        <main class="account" id="account" hidden>
+            <div class="acc-head">
+                <span class="avatar" id="acc-avatar"></span>
+                <div><h1 id="acc-username"></h1><p id=acc-email></p></div>
+            </div>
+            <div class="stats">
+                <div class="stat"><span>Total bakes</span><strong id="acc-bakes"></strong></div>
+                <div class="stat"><span>Best stars</span><strong id="acc-stars"></strong></div>
+                <div class="stat"><span>Last bake</span><strong id="acc-last"></strong></div>
+                <div class="stat"><span>Joined</span><strong id="acc-joined"></strong></div>
+            </div>
+            <h2>Badges</h2>
+            <div class="chips" id="acc-badges"></div>
+            <h2>Story cards</h2>
+            <div class="chips" id="acc-cards"></div>
+        </main>
+
+        <script type="module" src="nav.js"></script>
+        <script type="module" src="play.js"></script>
+        <script type="module" src="account.js"></script>
+    </body>
+</html>
