@@ -3,14 +3,13 @@
 import {
   createUser,
   logIn,
-  resetPassword,
+  sendPasswordReset,
   onUser,
   friendlyError,
 } from "./auth.js";
 
 const frmLogin = document.getElementById("login-form");
 const frmSignup = document.getElementById("signup-form");
-const frmForgot = document.getElementById("forgot-password-form");
 
 let busy = false;
 
@@ -38,6 +37,7 @@ onUser((currentUser) => {
 });
 
 frmLogin.addEventListener("submit", function (e) {
+  e.preventDefault();
   const email = document.getElementById("login-email").value.trim();
   const password = document.getElementById("login-password").value;
   const remember = document.getElementById("remember").checked;
@@ -53,38 +53,40 @@ frmLogin.addEventListener("submit", function (e) {
       })
       .catch((error) => {
         busy = false;
-        setMessage("login-message", friendlyErro(error));
+        setMessage("login-message", friendlyError(error));
       }),
   );
 });
 
-document.getElementById("frmForgot").addEventListener("submit", function (e) {
-  e.preventDefault();
-  const email = document.getElementById("forgot-password-email").value.trim();
-  const button = document.getElementById("forgot-password-submit-button");
-  setMessage("forgot-password-message", "");
-  if (!email) {
-    setMessage("forgot-password-message", "Please enter your email.");
-    return;
-  }
-  button.disabled = true;
-  button.textContent = "Sending...";
-  resetPassword(email)
-    .then(() =>
-      setMessage(
-        "forgot-password-message",
-        "If that email has an account, a reset link is on its way.",
-        true,
-      ),
-    )
-    .catch((error) =>
-      setMessage("forgot-password-message", friendlyError(error)),
-    )
-    .finally(() => {
-      button.disabled = false;
-      button.textContent = "Send reset link";
-    });
-});
+document
+  .getElementById("forgot-password-form")
+  .addEventListener("submit", function (e) {
+    e.preventDefault();
+    const email = document.getElementById("forgot-password-email").value.trim();
+    const button = document.getElementById("forgot-password-submit-button");
+    setMessage("forgot-password-message", "");
+    if (!email) {
+      setMessage("forgot-password-message", "Please enter your email.");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Sending...";
+    sendPasswordReset(email)
+      .then(() =>
+        setMessage(
+          "forgot-password-message",
+          "If that email has an account, a reset link is on its way.",
+          true,
+        ),
+      )
+      .catch((error) =>
+        setMessage("forgot-password-message", friendlyError(error)),
+      )
+      .finally(() => {
+        button.disabled = false;
+        button.textContent = "Send reset link";
+      });
+  });
 
 frmSignup.addEventListener("submit", function (e) {
   e.preventDefault();
@@ -116,6 +118,7 @@ frmSignup.addEventListener("submit", function (e) {
       })
       .catch((error) => {
         busy = false;
+        console.error("Sign-up failed:", error);
         setMessage("signup-message", friendlyError(error));
       }),
   );

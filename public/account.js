@@ -16,20 +16,25 @@ const CARDS = {
 };
 
 const $ = (id) => document.getElementById(id);
-const formatDate = (ms) =>
-  new Date(ms).toLocaleDateString("en-SG", {
+const formatDate = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unknown";
+  return date.toLocaleDateString("en-SG", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
+};
 
 function fillChips(id, unlocked, labels, emptyText) {
   const list = $(id);
   list.innerHTML = "";
   const keys = Object.keys(unlocked || {}).filter((key) => unlocked[key]);
-  if (key.length === 0) {
-    list.innerHTML = `<p class="empty"></p>`;
-    (list.firstChild, (textContext = emptyText));
+  if (keys.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = emptyText;
+    list.appendChild(empty);
     return;
   }
   keys.forEach((key) => {
@@ -41,27 +46,37 @@ function fillChips(id, unlocked, labels, emptyText) {
 }
 
 function showAccount(user, player) {
+  const profile = player || {};
+  const email = user.email || "";
   const username =
-    (player && player.username) || user.displayName || user.email.split("@")[0];
-  $("acc-bakes").textContent = p.totalBakes || 0;
-  $("acc-last").textContent = p.lastBakeAt
-    ? formatDate(p.lastBakeAt)
+    profile.username || user.displayName || email.split("@")[0] || "Baker";
+  const joinedAt =
+    profile.createdAt ||
+    profile.createAt ||
+    (user.metadata && user.metadata.creationTime);
+
+  $("acc-avatar").textContent = username[0].toUpperCase();
+  $("acc-username").textContent = username;
+  $("acc-email").textContent = email;
+  $("acc-bakes").textContent = profile.totalBakes || 0;
+  $("acc-stars").textContent = profile.bestStars || 0;
+  $("acc-last").textContent = profile.lastBakeAt
+    ? formatDate(profile.lastBakeAt)
     : "No bakes yet";
-  $("acc-joined").textContent = formatDate(
-    p.createdAt || Number(user.metadata.createdAt),
-  );
+  $("acc-joined").textContent = joinedAt ? formatDate(joinedAt) : "Unknown";
   fillChips(
     "acc-badges",
-    p.badges,
+    profile.badges,
     BADGES,
     "Bake your first tart to earn a badge.",
   );
   fillChips(
     "acc-cards",
-    p.storyCards,
+    profile.storyCards,
     CARDS,
     "Story cards unlock as you bake.",
   );
+  $("account-message").hidden = true;
   $("account").hidden = false;
 }
 
@@ -71,6 +86,19 @@ onUser((user) => {
     return;
   }
   readPlayer(user.uid)
-    .catch(() => null)
-    .then((player) => showAccount(user, player));
+    .then((player) => {
+      showAccount(user, player);
+      if (!player) {
+        $("account-message").textContent =
+          "Your player profile has not been created yet.";
+        $("account-message").hidden = false;
+      }
+    })
+    .catch((error) => {
+      console.error("Could not load player profile:", error);
+      showAccount(user, null);
+      $("account-message").textContent =
+        "Your account loaded, but player details could not be retrieved.";
+      $("account-message").hidden = false;
+    });
 });

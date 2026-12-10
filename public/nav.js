@@ -1,6 +1,9 @@
 // turns login link into profile dropdown once someone is logged in.
 
-import { logOut } from "./auth";
+const bar = document.querySelector(".navbar");
+const onScroll = () => bar.classList.toggle("scrolled", window.scrollY > 8);
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
 const slot = document.getElementById("nav-account");
 const loginLink = slot.innerHTML;
@@ -16,9 +19,9 @@ function showProfile(user) {
             <button type="button" class="profile-btn" aria-haspopup="true" aria-expanded="false">
                 <span class="avatar"></span><span class="profile-name"></span>
             </button>
-            <div class="profile menu" hidden>
+            <div class="profile-menu" hidden>
                 <a href="account.html">My account</a>
-                <button type="button" id="nav=logout">Log out</button>
+                <button type="button" id="nav-logout">Log out</button>
             </div>
         </div>`;
   slot.querySelector(".avatar").textContent = name[0].toUpperCase();

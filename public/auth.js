@@ -37,6 +37,8 @@ export function friendlyError(error) {
       return "Too many attempts. Wait a few minutes and try again.";
     case "auth/network-request-failed":
       return "Can't reach the server. Check your connection.";
+    case "PERMISSION_DENIED":
+      return "Firebase Realtime Database denied the profile write. Check the rules for /players/{uid}.";
     default:
       return "Something went wrong. Try again.";
   }
@@ -50,8 +52,7 @@ export function createUser(username, email, password) {
       return updateProfile(user, { displayName: username }).then(() =>
         createPlayer(user.uid, username),
       );
-    })
-    .catch(logError);
+    });
 }
 
 // read player (login, logout)
@@ -59,9 +60,7 @@ export function logIn(email, password, remember) {
   return setPersistence(
     auth,
     remember ? browserLocalPersistence : browserSessionPersistence,
-  )
-    .then(() => signInWithEmailAndPassword(auth, email, password))
-    .catch(logError);
+  ).then(() => signInWithEmailAndPassword(auth, email, password));
 }
 
 export function logOut() {

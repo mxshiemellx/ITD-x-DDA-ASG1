@@ -1,6 +1,13 @@
 import { INGREDIENTS } from "./ingredients.js";
 
 const CODE_LENGTH = 4;
+const INGREDIENT_IMAGE_NAMES = {
+  pineapple: "pineapple_slice",
+  egg: "eggs",
+};
+const MARKER_IMAGE_NAMES = {
+  pineapple: "pineapple_slice",
+};
 let dialog = null;
 let boxes = [];
 let state = null;
@@ -77,7 +84,7 @@ function build() {
   buildCodeBoxes();
   buildCards();
 
-  $(".dialog-close").addEventListener("click", () => dialog, close());
+  $(".dialog-close").addEventListener("click", () => dialog.close());
   $("#code-form").addEventListener("submit", submitCode);
   $("#solo").addEventListener("click", () => {
     state.solo = true;
@@ -109,11 +116,11 @@ function buildCodeBoxes() {
     input.addEventListener("focus", () => input.select());
     input.addEventListener("input", () => {
       input.value = clean(input.value);
-      if (input.value && boxes[i + 1].focus());
+      if (input.value && boxes[i + 1]) boxes[i + 1].focus();
     });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Backspace" && !input.value && boxes[i - 1])
-        boxes[i - 1].foucs();
+        boxes[i - 1].focus();
       if (e.key === "ArrowLeft" && boxes[i - 1]) boxes[i - 1].focus();
       if (e.key === "ArrowRight" && boxes[i + 1]) boxes[i + 1].focus();
     });
@@ -133,13 +140,14 @@ function buildCards() {
     const card = document.createElement("article");
     card.className = "ing-card";
     card.dataset.id = item.id;
+    const imageName = INGREDIENT_IMAGE_NAMES[item.id] || item.id;
     card.innerHTML = `
             <div class="ing-art" style="--tint:${item.tint}">
                 <span class="ing-initial">${item.name[0]}</span>
-                <img alt="" src="marker/${item.id}.png">
+                <img alt="" src="images/ingredients/${imageName}.png">
                 <span class="pill" hidden></span>
             </div>
-            <div class="ing-body>
+            <div class="ing-body">
                 <p class="eyebrow">${item.step}</p>
                 <h3>${item.name}</h3>
                 <p>${item.role}</p>
@@ -159,7 +167,7 @@ function showView(name) {
   state.view = name;
   dialog.dataset.view = name;
   dialog
-    .querySelector("selection")
+    .querySelectorAll("[data-view]")
     .forEach((s) => (s.hidden = s.dataset.view !== name));
   if (name === "marker") updateMarker();
 }
@@ -168,7 +176,7 @@ function scrollTrack(direction) {
   const track = $("#track");
   track.scrollBy({
     left: direction * track.clientWidth * 0.7,
-    behaviour: "smooth",
+    behavior: "smooth",
   });
 }
 
@@ -185,26 +193,25 @@ function updatePantry() {
       : `Chef ${k.hostName || "-"} · Step ${k.step || 1} of ${k.totalSteps || 6}`;
 
   const helpers = k && k.helpers ? Object.entries(k.helpers) : [];
-  (dialog.querySelectorAll(".ing-card"),
-    forEach((card) => {
-      const id = card.dataset.id;
-      const used = k && k.used && k.used[id];
-      const needed = k && k.needed === id;
-      const pill = card.querySelector(".pill");
-      pill.hidden = !(used || needed);
-      pill.textContent = used ? "Added ✓" : "Needed now";
-      pill.className = `pill ${used ? "pill-done" : "pill-needed"}`;
+  dialog.querySelectorAll(".ing-card").forEach((card) => {
+    const id = card.dataset.id;
+    const used = k && k.used && k.used[id];
+    const needed = k && k.needed === id;
+    const pill = card.querySelector(".pill");
+    pill.hidden = !(used || needed);
+    pill.textContent = used ? "Added ✓" : "Needed now";
+    pill.className = `pill ${used ? "pill-done" : "pill-needed"}`;
 
-      const others = helpers
-        .filter(([key, h]) => h.ingredient === id && key !== state.helperKey)
-        .map(([, h]) => h.name);
-      const withEl = card.querySelector(".ing-with");
-      withEl.hidden = others.length === 0;
-      withEl.textContent = others.length ? `With ${others.join(", ")}` : "";
+    const others = helpers
+      .filter(([key, h]) => h.ingredient === id && key !== state.helperKey)
+      .map(([, h]) => h.name);
+    const withEl = card.querySelector(".ing-with");
+    withEl.hidden = others.length === 0;
+    withEl.textContent = others.length ? `With ${others.join(", ")}` : "";
 
-      card.classList.toggle("is-mine", id === state.ingredient);
-      card.querySelector("button").disabled = finished;
-    }));
+    card.classList.toggle("is-mine", id === state.ingredient);
+    card.querySelector("button").disabled = finished;
+  });
 }
 
 function updateMarker() {
@@ -318,7 +325,8 @@ async function pick(id) {
   img.classList.remove("missing");
   img.removeAttribute("src");
   img.onerror = () => img.classList.add("missing");
-  img.src = `markers/${id}.png`;
+  const markerName = MARKER_IMAGE_NAMES[id] || id;
+  img.src = `markers/${markerName}_ar.png`;
   updatePantry();
   showView("marker");
 }
@@ -326,7 +334,9 @@ async function pick(id) {
 function cleanup() {
   if (state.unsubscribe) state.unsubscribe();
   if (state.db && state.helperKey) {
-    state.db && leaveKitchen(state.code, state.helperKey).catch(() => {});
+    state.db
+      .leaveKitchen(state.code, state.helperKey)
+      .catch((error) => console.error(`leaveKitchen error: ${error}`));
   }
   resetState();
 }
