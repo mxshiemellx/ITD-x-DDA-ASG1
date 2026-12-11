@@ -6,7 +6,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-        <title>BakeLab · Bake KELE pineapple tarts together</title>
+        <title>My account · Bakelab</title>
         <link rel="stylesheet" href="style.css">
     </head>
 
@@ -27,7 +27,6 @@
             </nav>
         </header>
         <main class="account" id="account" hidden>
-            <p id="account-message" class="message" role="status" aria-live="polite" hidden></p>
             <div class="acc-head">
                 <span class="avatar" id="acc-avatar"></span>
                 <div><h1 id="acc-username"></h1><p id=acc-email></p></div>
@@ -35,15 +34,17 @@
             <div class="stats">
                 <div class="stat"><span>Total bakes</span><strong id="acc-bakes"></strong></div>
                 <div class="stat"><span>Best stars</span><strong id="acc-stars"></strong></div>
+                <div class="stat"><span>Best time</span><strong id="acc-time"></strong></div>
+                <div class="stat"><span>Best score</span><strong id="acc-score"></strong></div>
                 <div class="stat"><span>Last bake</span><strong id="acc-last"></strong></div>
                 <div class="stat"><span>Joined</span><strong id="acc-joined"></strong></div>
             </div>
-            <h2>Badges</h2>
-            <div class="chips" id="acc-badges"></div>
-            <h2>Story cards</h2>
-            <div class="chips" id="acc-cards"></div>
+            <h2>Recent bakes</h2>
+            <div id="acc-recent"><p class="empty">Loading...</p></div>
         </main>
 
+        <footer class="footer">BakeLab AR is a student concept inspired by KELE. It is not an official KELE product.</footer>
+        
         <script type="module" src="nav.js"></script>
         <script type="module" src="play.js"></script>
         <script type="module" src="account.js"></script>
