@@ -1,18 +1,21 @@
 import { INGREDIENTS } from "./ingredients.js";
 
 const CODE_LENGTH = 4;
-const INGREDIENT_IMAGE_NAMES = {
-  pineapple: "pineapple_slice",
-  egg: "eggs",
-};
-const MARKER_IMAGE_NAMES = {
-  pineapple: "pineapple_slice",
-};
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/;
+const SAVED_KEY = "bakelab-kitchen";
+const FACT_MS = 4000;
+
 let dialog = null;
 let boxes = [];
 let state = null;
 
 const $ = (selector) => dialog.querySelector(selector);
+const has = (map, id) => Boolean(map && map[id]);
+const mmss = (sec) =>
+  `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+const cleanCode = (text) =>
+  [...text.toUpperCase()].filter((c) => CODE_CHARS.includes(c)).join("");
 
 function resetState() {
   state = {
@@ -22,9 +25,15 @@ function resetState() {
     kitchen: null,
     helperKey: null,
     ingredient: null,
+    name: "Helper",
     db: null,
     unsubscribe: null,
-    wasNeeded: false,
+    stopConnection: null,
+    facts: {},
+    showFact: false,
+    factTimer: null,
+    connectTimer: null,
+    wakeLock: null,
   };
 }
 
@@ -33,16 +42,17 @@ function build() {
   dialog.setAttribute("aria-label", "Bake session");
   dialog.innerHTML = `
         <button type="button" class="dialog-close" aria-label="Close">x</button>
+        <p class="banner" id="offline" role="status" hidden>Reconnecting…</p>
 
-        <section data-view="code">
+    <section data-view="code">
       <p class="eyebrow">Bake session</p>
       <h2>Enter your 4-character code</h2>
       <p class="sub">Ask the chef for the code shown on their phone.</p>
       <form id="code-form" novalidate>
         <div class="code-boxes" role="group" aria-label="Session code"></div>
-        <label class="name-field">Your name
-          <input id="helper-name" maxlength="16" placeholder="Shown to the chef" autocomplete="nickname">
-        </label>
+          <label class="name-field">Your name
+            <input id="helper-name" maxlength="16" placeholder="Shown to the chef" autocomplete="nickname">
+          </label>
         <p id="code-message" class="message" role="status" aria-live="polite"></p>
         <button type="submit" class="btn" id="code-join">Join session</button>
       </form>
@@ -78,6 +88,18 @@ function build() {
         </div>
         <p class="tip">Turn your screen brightness up so the chef's camera can see this clearly.</p>
       </div>
+    </section>
+    
+    <section data-view="end" hidden>
+      <p class="eyebrow" id="end-eyebrow"></p>
+      <h2 id="end-title"></h2>
+      <p class="sub" id="end-text"></p>
+      <p class="end-result" id="end-result" hidden></p>
+      <div class="marker-actions">
+        <a class="btn" id="end-board" href="index.html#leaderboard">See the leaderboard</a>
+        <button type="button" class="btn btn-ghost" id="end-leave">Leave</button>
+        <button type"button" class="btn" id="end-again">Join another</button>
+      </div>
     </section>`;
   document.body.appendChild(dialog);
 
@@ -86,11 +108,7 @@ function build() {
 
   $(".dialog-close").addEventListener("click", () => dialog.close());
   $("#code-form").addEventListener("submit", submitCode);
-  $("#solo").addEventListener("click", () => {
-    state.solo = true;
-    updatePantry();
-    showView("pantry");
-  });
+  $("#solo").addEventListener("click", startSolo);
   $("#prev").addEventListener("click", () => scrollTrack(-1));
   $("#next").addEventListener("click", () => scrollTrack(1));
   $("#track").addEventListener("keydown", (e) => {
@@ -99,12 +117,46 @@ function build() {
   });
   $("#switch").addEventListener("click", () => showView("pantry"));
   $("#leave").addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", cleanup);
+  $("#m-prev").addEventListener("click", () => cycle(-1));
+  $("#m-next").addEventListener("click", () => cycle(1));
+  $("#toast").addEventListener(
+    "click",
+    () => state.toastTarget && pick(state.toastTarget),
+  );
+  $("#end-leave").addEventListener("click", () => dialog.close());
+  $("#end-again").addEventListener("click", resetToCode);
+  dialog.addEventListener("close", () => {
+    teardown();
+    resetState();
+  });
+
+  // swipe the marker left / right to change ingredient (it stays still otherwise)
+  let startX = null;
+  $("#marker-img").addEventListener(
+    "touchstart",
+    (e) => (startX = e.touches[0].clientX),
+    { passive: true },
+  );
+  $("#marker-img").addEventListener("touchend", (e) => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    startX = null;
+    if (Math.abs(dx) > 60) cycle(dx < 0 ? 1 : -1);
+  });
+
+  // a phone releases the screen lock when the tab is hidden, so ask again when it's back
+  document.addEventListener("visibilitychange", () => {
+    if (
+      document.visibilityState === "visible" &&
+      dialog.open &&
+      state.view === "marker"
+    )
+      keepAwake(true);
+  });
 }
 
 function buildCodeBoxes() {
   const holder = $(".code-boxes");
-  const clean = (text) => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
   for (let i = 0; i < CODE_LENGTH; i++) {
     const input = document.createElement("input");
     input.type = "text";
@@ -115,7 +167,7 @@ function buildCodeBoxes() {
     input.setAttribute("aria-label", `Character ${i + 1} of ${CODE_LENGTH}`);
     input.addEventListener("focus", () => input.select());
     input.addEventListener("input", () => {
-      input.value = clean(input.value);
+      input.value = cleanCode(input.value);
       if (input.value && boxes[i + 1]) boxes[i + 1].focus();
     });
     input.addEventListener("keydown", (e) => {
@@ -126,7 +178,10 @@ function buildCodeBoxes() {
     });
     input.addEventListener("paste", (e) => {
       e.preventDefault();
-      const text = clean(e.clipboardData.getData("text")).slice(0, CODE_LENGTH);
+      const text = cleanCode(e.clipboardData.getData("text")).slice(
+        0,
+        CODE_LENGTH,
+      );
       [...text].forEach((character, n) => (boxes[n].value = character));
       boxes[Math.min(text.length, CODE_LENGTH - 1)].focus();
     });
@@ -146,6 +201,8 @@ function buildCards() {
                 <span class="ing-initial">${item.name[0]}</span>
                 <img alt="" src="images/ingredients/${imageName}.png">
                 <span class="pill" hidden></span>
+                <span class="seen-dot" hidden title="The chef can see it"📷</span>
+                <span class="chip-used" hidden</span>
             </div>
             <div class="ing-body">
                 <p class="eyebrow">${item.step}</p>
@@ -167,8 +224,9 @@ function showView(name) {
   state.view = name;
   dialog.dataset.view = name;
   dialog
-    .querySelectorAll("[data-view]")
+    .querySelectorAll("section")
     .forEach((s) => (s.hidden = s.dataset.view !== name));
+  if (name !== "marker") dialog.classList.remove("is-needed");
   if (name === "marker") updateMarker();
 }
 
@@ -180,37 +238,57 @@ function scrollTrack(direction) {
   });
 }
 
+function stateOf(k, id) {
+  return {
+    needed: has(k.needed, id),
+    added: has(k.added, id),
+    used: (k.used && k.used[id]) || 0,
+    seen: has(k.inView, id),
+  };
+}
+
+function stepLine(k) {
+  const n = (Number(k.step) || 0) + 1; // the database counts from 0, people count from 1
+  let line = `Step ${n} of ${k.totalSteps || 6}${k.stepTitle ? " · " + k.stepTitle : ""}`;
+  if (k.waitingFor === "stir") line += " · The chef is stirring…";
+  if (k.waitingFor === "bake") line += " · In the oven…";
+  return line;
+}
+
 function updatePantry() {
   const k = state.kitchen;
-  const finished = !state.solo && !k;
   $("#pantry-title").textContent = state.solo
-    ? "Browse the pantry"
+    ? "Just the markers"
     : `Kitchen ${state.code}`;
   $("#pantry-sub").textContent = state.solo
     ? "Choose an ingredient to show its marker."
-    : finished
-      ? "This bake has finished. Thanks for helping!"
-      : `Chef ${k.hostName || "-"} · Step ${k.step || 1} of ${k.totalSteps || 6}`;
+    : k
+      ? `${k.hostName || "The chef"}'s kitchen · ${stepLine(k)}`
+      : "";
 
   const helpers = k && k.helpers ? Object.entries(k.helpers) : [];
   dialog.querySelectorAll(".ing-card").forEach((card) => {
     const id = card.dataset.id;
-    const used = k && k.used && k.used[id];
-    const needed = k && k.needed === id;
+    const s = k
+      ? stateOf(k, id)
+      : { needed: false, added: false, used: 0, seen: false };
     const pill = card.querySelector(".pill");
-    pill.hidden = !(used || needed);
-    pill.textContent = used ? "Added ✓" : "Needed now";
-    pill.className = `pill ${used ? "pill-done" : "pill-needed"}`;
+    pill.hidden = !(s.needed || s.added);
+    pill.textContent = s.needed ? "Needed now" : "Added ✓";
+    pill.className = `pill ${s.needed ? "pill-needed" : "pill-done"}`;
+    const used = card.querySelector(".chip-used");
+    used.hidden = !(s.used > 0 && !s.needed && !s.added);
+    used.textContent = `×${s.used}`;
+    card.querySelector(".seen-dot").hidden = !s.seen;
+    card.classList.toggle("is-needed", s.needed);
+    card.classList.toggle("is-mine", id === state.ingredient);
 
-    const others = helpers
+    const names = others
       .filter(([key, h]) => h.ingredient === id && key !== state.helperKey)
       .map(([, h]) => h.name);
     const withEl = card.querySelector(".ing-with");
     withEl.hidden = others.length === 0;
     withEl.textContent = others.length ? `With ${others.join(", ")}` : "";
-
-    card.classList.toggle("is-mine", id === state.ingredient);
-    card.querySelector("button").disabled = finished;
   });
 }
 
@@ -218,50 +296,153 @@ function updateMarker() {
   const item = INGREDIENTS.find((i) => i.id === state.ingredient);
   if (!item) return;
   const k = state.kitchen;
+  const s = k
+    ? stateOf(k, item.id)
+    : { needed: false, added: false, used: 0, seen: false };
+
   let text = "Waiting for the chef...";
   let mode = "idle";
+  let fact = ";";
   if (state.solo) {
     text = "Point the chef's camera at this marker.";
-  } else if (!k) {
-    text = "Bake finished! Thanks for helping.";
-  } else if (k.used && k.used[item.id]) {
+  } else if (s.needed) {
+    text = "★ The chef needs this now! Hold it up to their camera.";
+    mode = "needed";
+  } else if (s.added && state.showFact) {
     text = "Added ✓";
     mode = "done";
-  } else if (k.needed === item.id) {
-    text = "The chef needs you!";
-    mode = "needed";
+    fact = state.facts[item.id] || item.fact;
   }
 
   $("#marker-name").textContent = item.name;
   $("#marker-status").textContent = text;
   $("#marker-status").dataset.mode = mode;
-  $("#marker-fact").textContent = item.fact;
-  $("#marker-fact").hidden = mode !== "done";
+  $("#marker-seen").hidden = state.solo || !s.seen;
+  $("#marker-fact").textContent = fact;
+  $("#marker-fact").hidden = !fact;
+  dialog.classList.toggle("is-needed", mode === "needed");
+  $("#marker-step").textContent = k ? stepLine(k) : "";
   const total = (k && k.totalSteps) || 6;
   $("#marker-progress").style.width = k
-    ? `${Math.min(100, ((k.step || 1) / total) * 100)}%`
+    ? `${Math.min(100, ((Number(k.step) || 0) / total) * 100)}%`
     : "0";
 
-  if (mode === "needed" && !state.wasNeeded && navigator.vibrate) {
-    navigator.vibrate([200, 100, 200]);
+  // other ingredients that are needed right now: offer a one-tap switch
+  const toast = $("#toast");
+  const needed = k
+    ? INGREDIENTS.filter((i) => i.id !== item.id && has(k.needed, i.id))
+    : [];
+  toast.hidden = state.solo || needed.length === 0;
+  if (needed.length) {
+    const names = needed.map((i) => i.name);
+    const list =
+      names.length > 1
+        ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
+        : names[0];
+    toast.textContent = `${list} ${names.length > 1 ? "are" : "is"} needed. Tap to switch`;
+    state.toastTarget = needed[0].id;
   }
-  state.wasNeeded = mode === "needed";
 }
 
-function setMessage(id, text) {
-  $(id).textContent = text;
+// the two ways a bake ends: "finished" (results) and "closed" (the chef left)
+function showEnd(kind) {
+  const k = state.kitchen;
+  const finished = kind === "finished";
+  $("#end-eyebrow").textContent = finished ? "Well done" : "";
+  $("#end-title").textContent = finished
+    ? "Bake finished!"
+    : "The kitchen has closed. Thanks for helping!";
+  $("#end-text").textContent = finished
+    ? `${(k && k.hostName) || "The chef"} finished the bake.`
+    : "";
+  const result = finished && k && k.result;
+  $("#end-result").hidden = !result;
+  if (result)
+    $("#end-result").textContent =
+      `${"★".repeat(result.stars)}${"☆".repeat(3 - result.stars)}  ·  ${mmss(result.timeSec)}  ·  ${result.score} points`;
+  $("#end-board").hidden = !finished;
+  $("#end-leave").hidden = !finished;
+  $("#end-again").hidden = finished;
+  showView("end");
+}
+
+// ---------- the live kitchen ----------
+function onKitchen(k) {
+  const prev = state.kitchen;
+  state.kitchen = k;
+  if (!k) {
+    // the chef left. If we were already looking at the results, keep them on screen
+    if (!(prev && prev.status === "finished")) showEnd("closed");
+    return;
+  }
+  if (k.status === "finished") {
+    showEnd("finished");
+    return;
+  }
+  // effects only fire on a change, never on every snapshot (spec §7.3.3)
+  const id = state.ingredient;
+  if (id && prev) {
+    if (has(k.needed, id) && !has(prev.needed, id) && navigator.vibrate)
+      navigator.vibrate(200);
+    if (has(k.added, id) && !has(prev.added, id)) {
+      state.showFact = true;
+      clearTimeout(state.factTimer);
+      state.factTimer = setTimeout(() => {
+        state.showFact = false;
+        if (state.view === "marker") updateMarker();
+      }, FACT_MS);
+    }
+  }
+  updatePantry();
+  if (state.view === "marker") updateMarker();
+}
+
+function loadFacts() {
+  state.db
+    .getIngredients()
+    .then((map) => {
+      if (!map) return;
+      Object.entries(map).forEach(([id, value]) => {
+        if (value && value.fact) state.facts[id] = value.fact;
+      });
+      dialog.querySelectorAll(".ing-card").forEach((card) => {
+        if (state.facts[card.dataset.id])
+          card.querySelector(".ing-fact").textContent =
+            state.facts[card.dataset.id];
+      });
+    })
+    .catch(() => {});
+}
+
+// connect to a kitchen we know exists
+function attach(db, code, kitchen) {
+  state.db = db;
+  state.code = code;
+  state.kitchen = kitchen;
+  state.unsubscribe = db.watchKitchen(code, onKitchen);
+  state.stopConnection = db.watchConnection((connected) => {
+    clearTimeout(state.connectTimer);
+    if (connected) $("#offline").hidden = true;
+    else
+      state.connectTimer = setTimeout(
+        () => ($("#offline").hidden = false),
+        3000,
+      );
+  });
+  loadFacts();
 }
 
 async function submitCode(event) {
   event.preventDefault();
   const code = boxes.map((b) => b.value).join("");
-  if (code.length < CODE_LENGTH) {
-    setMessage("#code-message", "Enter all 4 characters of the code.");
+  if (!CODE_RE.test(code)) {
+    setMessage("#code-message", "Codes are 4 letters or numbers, like K7QM.");
     return;
   }
-  const button = $("code-join");
+  state.name = $("#helper-name").value.trim().slice(0, 20) || "Helper";
+  const button = $("#code-join");
   button.disabled = true;
-  button.textContent = "Checking...";
+  button.textContent = "Checking…";
   setMessage("#code-message", "");
   try {
     const db = await import("./database.js");
@@ -269,87 +450,151 @@ async function submitCode(event) {
     if (!kitchen) {
       setMessage(
         "#code-message",
-        "We can't find that session. Check the code and try again.",
+        `We can't find kitchen ${code}. Check the code on the chef's screen.`,
       );
       return;
     }
-    state.db = db;
-    state.code = code;
-    state.kitchen = kitchen;
-    state.unsubscribe = db.watchKitchen(code, onKitchen);
-    updatePantry();
-    showView("pantry");
+    attach(db, code, kitchen);
+    if (kitchen.status === "finished") {
+      showEnd("finished");
+    } else {
+      updatePantry();
+      showView("pantry");
+    }
   } catch (error) {
     console.log(`submitCode error: ${error}`);
     setMessage(
       "#code-message",
-      "We can't reach the kitchen right now. Check your connection.",
+      "We can't reach the kitchen right now. Try again, or tap Just show markers.",
     );
   } finally {
     button.disabled = false;
-    button.textContent = "Join session";
+    button.textContent = "Join kitchen";
   }
 }
 
-function onKitchen(kitchen) {
-  state.kitchen = kitchen;
+function startSolo() {
+  state.solo = true;
   updatePantry();
-  if (state.view === "marker") updateMarker();
+  showView("pantry");
 }
 
+// choose (or switch to) an ingredient. The first choice adds this phone as a helper
 async function pick(id) {
   setMessage("#pantry-message", "");
   if (!state.solo) {
-    const name = $("#helper-name").value.trim() || "Friend";
-    try {
-      localStorage.setItem("bakelabName", name);
-    } catch (error) {}
     try {
       if (state.helperKey) {
         await state.db.switchIngredient(state.code, state.helperKey, id);
       } else {
-        state.helperKey = await state.db.joinKitchen(state.code, name, id);
+        state.helperKey = await state.db.joinKitchen(
+          state.code,
+          state.name,
+          id,
+        );
       }
     } catch (error) {
       console.log(`pick error: ${error}`);
-      setMessage(
-        "#pantry-message",
-        "Couldn't join the kitchen. Check your connection and try again.",
-      );
+      setMessage("#pantry-message", "That didn't save. Try again.");
       return;
     }
   }
   state.ingredient = id;
-  state.wasNeeded = false;
+  state.showFact = false;
+  saveSession();
   const img = $("#marker-img");
   img.classList.remove("missing");
-  img.removeAttribute("src");
   img.onerror = () => img.classList.add("missing");
-  const markerName = MARKER_IMAGE_NAMES[id] || id;
-  img.src = `markers/${markerName}_ar.png`;
+  img.src = `markers/${id}.png`; // must be the exact image from Unity's marker library
+  try {
+    // the brightness tip only needs to be seen once per visit
+    $("#tip").hidden = sessionStorage.getItem("bakelab-tip") === "1";
+    sessionStorage.setItem("bakelab-tip", "1");
+  } catch (error) {}
   updatePantry();
   showView("marker");
 }
 
-function cleanup() {
-  if (state.unsubscribe) state.unsubscribe();
-  if (state.db && state.helperKey) {
-    state.db
-      .leaveKitchen(state.code, state.helperKey)
-      .catch((error) => console.error(`leaveKitchen error: ${error}`));
-  }
-  resetState();
+function cycle(direction) {
+  const i = INGREDIENTS.findIndex((item) => item.id === state.ingredient);
+  pick(
+    INGREDIENTS[(i + direction + INGREDIENTS.length) % INGREDIENTS.length].id,
+  );
 }
 
-function openPlay() {
+// ---------- session, wake lock and clean-up ----------
+function saveSession() {
+  if (state.solo) return;
+  try {
+    sessionStorage.setItem(
+      SAVED_KEY,
+      JSON.stringify({
+        code: state.code,
+        key: state.helperKey,
+        name: state.name,
+        ingredient: state.ingredient,
+      }),
+    );
+  } catch (error) {}
+}
+
+async function keepAwake(on) {
+  try {
+    if (on && "wakeLock" in navigator && !state.wakeLock) {
+      state.wakeLock = await navigator.wakeLock.request("screen");
+      state.wakeLock.addEventListener("release", () => (state.wakeLock = null));
+    } else if (!on && state.wakeLock) {
+      await state.wakeLock.release();
+      state.wakeLock = null;
+    }
+  } catch (error) {}
+}
+
+// stops listening and takes this phone out of the kitchen
+function teardown() {
+  if (state.unsubscribe) state.unsubscribe();
+  if (state.stopConnection) state.stopConnection();
+  clearTimeout(state.factTimer);
+  clearTimeout(state.connectTimer);
+  keepAwake(false);
+  if (state.db && state.helperKey && state.kitchen)
+    state.db.leaveKitchen(state.code, state.helperKey).catch(() => {});
+  try {
+    sessionStorage.removeItem(SAVED_KEY);
+  } catch (error) {}
+  $("#offline").hidden = true;
+}
+
+function resetToCode() {
+  teardown();
+  resetState();
+  boxes.forEach((b) => (b.value = ""));
+  setMessage("#code-message", "");
+  showView("code");
+  boxes[0].focus();
+}
+
+function setMessage(selector, text) {
+  $(selector).textContent = text;
+}
+
+// ---------- opening ----------
+function ensureDialog() {
   if (!dialog) {
     resetState();
     build();
   }
+}
+
+function openPlay(prefill = "") {
+  ensureDialog();
   if (dialog.open) return;
   boxes.forEach((b) => (b.value = ""));
   setMessage("#code-message", "");
   setMessage("#pantry-message", "");
+  [...cleanCode(prefill).slice(0, CODE_LENGTH)].forEach(
+    (c, i) => (boxes[i].value = c),
+  );
   try {
     $("#helper-name").value = localStorage.getItem("bakelabName") || "";
   } catch (error) {}
@@ -358,10 +603,60 @@ function openPlay() {
   boxes[0].focus();
 }
 
+// after a refresh, rejoin with the SAME helper key so it isn't counted twice (spec §7.3.4)
+async function restore() {
+  let saved = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(SAVED_KEY));
+  } catch (error) {}
+  if (!saved || !saved.code || !saved.key || !saved.ingredient) return false;
+  const nav = performance.getEntriesByType("navigation")[0];
+  const sameCode =
+    (
+      new URLSearchParams(window.location.search).get("code") || ""
+    ).toUpperCase() === saved.code;
+  if (!(nav && nav.type === "reload") && !sameCode) return false;
+  try {
+    const db = await import("./database.js");
+    const kitchen = await db.getKitchen(saved.code);
+    if (!kitchen) throw new Error("closed");
+    ensureDialog();
+    state.name = saved.name || "Helper";
+    attach(db, saved.code, kitchen);
+    state.helperKey = await db.joinKitchen(
+      saved.code,
+      state.name,
+      saved.ingredient,
+      saved.key,
+    );
+    dialog.showModal();
+    await pick(saved.ingredient);
+    return true;
+  } catch (error) {
+    try {
+      sessionStorage.removeItem(SAVED_KEY);
+    } catch (e) {}
+    if (dialog && dialog.open) dialog.close();
+    return false;
+  }
+}
+
 document.querySelectorAll("[data-play]").forEach((link) =>
   link.addEventListener("click", (e) => {
     e.preventDefault();
     openPlay();
   }),
 );
-if (window.location.hash === "#play") openPlay();
+
+(async () => {
+  if (await restore()) return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("solo") === "1") {
+    openPlay();
+    startSolo();
+  } else if (params.get("code")) {
+    openPlay(params.get("code"));
+  } else if (window.location.hash === "#play") {
+    openPlay();
+  }
+})();
