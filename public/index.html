@@ -6,11 +6,12 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-        <title>BakeLab · Bake KELE pineapple tarts together</title>
+        <title>BakeLab · Bake KELE Golden Pineapple Tarts in AR</title>
         <link rel="stylesheet" href="style.css">
     </head>
 
     <body>
+        <div class="announce" id="announce" hidden></div>
         <header>
             <nav class="navbar">
                 <ul class="nav-links left-links">
@@ -52,15 +53,22 @@
 
             <section class="band alt">
                 <div class="band-inner">
-                    <h2>How a bake session works</h2>
+                    <h2>How a bake works</h2>
                     <div class="titles">
                         <article class="tile"><div class="num">1</div><h3>The chef starts a kitchen</h3><p>Open BakeLab AR on one phone. It shows a 4-character session code.</p></article>
-                        <article class="tile"><div class="num">2</div><h3>Friends join the pantry</h3><p>Press Play, type the code and choose an ingredient. Your screen becomes its marker.</p></article>
+                        <article class="tile"><div class="num">2</div><h3>Friends open the pantry</h3><p>Press Play, type the code and choose an ingredient. Your screen becomes its marker.</p></article>
                         <article class="tile"><div class="num">3</div><h3>Point, add, bake</h3><p>The chef scans each marker in turn. Your card lights up when it's your turn.</p></article>
                     </div>
                 </div>
             </section>
-            <section class="band">
+            <section class="band" id="leaderboard">
+                <div class="band-inner">
+                    <p class="eyebrow">Live leaderboard</p>
+                    <h2>Top bakers</h2>
+                    <div id="board"><p class="empty">Loading...</p></div>
+                </div>
+            </section>
+            <section class="band alt">
                 <div class="band-inner story">
                     <div>
                         <p class="eyebrow">The real thing</p>
@@ -76,5 +84,6 @@
 
         <script type="module" src="nav.js"></script>
         <script type="module" src="play.js"></script>
+        <script type="module" src="home.js"></script>
     </body>
 </html>
