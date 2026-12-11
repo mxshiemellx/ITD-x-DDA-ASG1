@@ -792,7 +792,7 @@ dialog .btn-link {
 }
 
 .ing-body h3 {
-  font: 1.35rem;
+  font-size: 1.35rem;
 }
 
 .ing-body p {
@@ -888,6 +888,59 @@ dialog .btn-link {
 .tip {
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+.ing-card.is-needed {
+  border-color: var(--jamred);
+}
+
+.seen-dot {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 1;
+  font-size: 1.1rem;
+}
+
+.chip-used {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 1;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #fff;
+  border-radius: 999px;
+}
+
+.marker-step {
+  font-weight: 700;
+  color: var(--crustdeep);
+}
+
+.marker-title {
+  align-items: center;
+  gap: 1rem;
+}
+
+.marker-title h2 {
+  margin: 0;
+}
+
+.marker-seen {
+  font-weight: 700;
+  color: var(--pandandeep);
+}
+
+.toast {
+  padding: 0.6rem 1.2rem;
+  font: 700 0.95rem var(--sans);
+  color: #fff;
+  background: var(--inkcharcoal);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
 }
 
 @keyframes pulse { 50% {
@@ -1094,6 +1147,50 @@ dialog .btn-link {
 .empty {
   color: var(--muted);
 }
+
+/* ---------- live announcement strip and leaderboard table ---------- */
+.announce {
+  padding: 0.55rem 1rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--inkcharcoal);
+  background: var(--pineapple);
+}
+
+table.board {
+  width: 100%;
+  margin-top: 1.2rem;
+  border-collapse: collapse;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 1.1rem;
+  box-shadow: var(--soft);
+}
+
+table.board th,
+table.board td {
+  padding: 0.8rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+table.board th {
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--pastrycream);
+}
+
+table.board tr:last-child td {
+  border-bottom: 0;
+}
+
+table.board tr.flash td {
+  animation: flash 1.6s ease-out;
+}
+
+@keyframes flash { from {
+  background: var(--pineapple);
+}}
 
 /* ---------- buttons ---------- */
 .btn, .btn-primary {

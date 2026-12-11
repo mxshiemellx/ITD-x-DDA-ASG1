@@ -1,10 +1,12 @@
 import { INGREDIENTS } from "./ingredients.js";
 
 const CODE_LENGTH = 4;
-const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // same letters as Unity (no I, L, O, 0, 1)
 const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{4}$/;
 const SAVED_KEY = "bakelab-kitchen";
 const FACT_MS = 4000;
+// the photo file names that don't match the ingredient id
+const INGREDIENT_IMAGE_NAMES = { egg: "eggs" };
 
 let dialog = null;
 let boxes = [];
@@ -78,15 +80,22 @@ function build() {
     <section data-view="marker" hidden>
       <div class="marker-view">
         <div class="progress" aria-hidden="true"><div id="marker-progress"></div></div>
+        <p class="marker-step" id="marker-step"></p>
         <img class="marker-img" id="marker-img" alt="">
-        <h2 id="marker-name"></h2>
+        <div class="arrows marker-title">
+          <button type="button" id="m-prev" aria-label="Previous ingredient">←</button>
+          <h2 id="marker-name"></h2>
+          <button type="button" id="m-next" aria-label="Next ingredient">→</button>
+        </div>
         <p class="status" id="marker-status" role="status" aria-live="polite"></p>
+        <p class="marker-seen" id="marker-seen" hidden>📷 The chef's camera can see it</p>
+        <button type="button" class="toast" id="toast" hidden></button>
         <p class="marker-fact" id="marker-fact" hidden></p>
         <div class="marker-actions">
           <button type="button" class="btn btn-ghost" id="switch">Switch ingredient</button>
           <button type="button" class="btn btn-ghost" id="leave">Leave session</button>
         </div>
-        <p class="tip">Turn your screen brightness up so the chef's camera can see this clearly.</p>
+        <p class="tip" id="tip">Turn your screen brightness up so the chef's camera can see this clearly.</p>
       </div>
     </section>
     
@@ -98,7 +107,7 @@ function build() {
       <div class="marker-actions">
         <a class="btn" id="end-board" href="index.html#leaderboard">See the leaderboard</a>
         <button type="button" class="btn btn-ghost" id="end-leave">Leave</button>
-        <button type"button" class="btn" id="end-again">Join another</button>
+        <button type="button" class="btn" id="end-again">Join another</button>
       </div>
     </section>`;
   document.body.appendChild(dialog);
@@ -197,12 +206,12 @@ function buildCards() {
     card.dataset.id = item.id;
     const imageName = INGREDIENT_IMAGE_NAMES[item.id] || item.id;
     card.innerHTML = `
-            <div class="ing-art" style="--tint:${item.tint}">
+            <div class="ing-art" style="--tinted:${item.tint}">
                 <span class="ing-initial">${item.name[0]}</span>
                 <img alt="" src="images/ingredients/${imageName}.png">
                 <span class="pill" hidden></span>
-                <span class="seen-dot" hidden title="The chef can see it"📷</span>
-                <span class="chip-used" hidden</span>
+                <span class="seen-dot" hidden title="The chef can see it">📷</span>
+                <span class="chip-used" hidden></span>
             </div>
             <div class="ing-body">
                 <p class="eyebrow">${item.step}</p>
@@ -283,12 +292,12 @@ function updatePantry() {
     card.classList.toggle("is-needed", s.needed);
     card.classList.toggle("is-mine", id === state.ingredient);
 
-    const names = others
+    const names = helpers
       .filter(([key, h]) => h.ingredient === id && key !== state.helperKey)
       .map(([, h]) => h.name);
     const withEl = card.querySelector(".ing-with");
-    withEl.hidden = others.length === 0;
-    withEl.textContent = others.length ? `With ${others.join(", ")}` : "";
+    withEl.hidden = names.length === 0;
+    withEl.textContent = names.length ? `With ${names.join(", ")}` : "";
   });
 }
 
@@ -302,13 +311,13 @@ function updateMarker() {
 
   let text = "Waiting for the chef...";
   let mode = "idle";
-  let fact = ";";
+  let fact = "";
   if (state.solo) {
     text = "Point the chef's camera at this marker.";
   } else if (s.needed) {
     text = "★ The chef needs this now! Hold it up to their camera.";
     mode = "needed";
-  } else if (s.added && state.showFact) {
+  } else if (state.showFact) {
     text = "Added ✓";
     mode = "done";
     fact = state.facts[item.id] || item.fact;
@@ -384,7 +393,10 @@ function onKitchen(k) {
   if (id && prev) {
     if (has(k.needed, id) && !has(prev.needed, id) && navigator.vibrate)
       navigator.vibrate(200);
-    if (has(k.added, id) && !has(prev.added, id)) {
+    // "used" goes up too, which still works when the add finished the step and Unity
+    // has already cleared "added" for the next step
+    const usedUp = stateOf(k, id).used > stateOf(prev, id).used;
+    if ((has(k.added, id) && !has(prev.added, id)) || usedUp) {
       state.showFact = true;
       clearTimeout(state.factTimer);
       state.factTimer = setTimeout(() => {
@@ -465,11 +477,11 @@ async function submitCode(event) {
     console.log(`submitCode error: ${error}`);
     setMessage(
       "#code-message",
-      "We can't reach the kitchen right now. Try again, or tap Just show markers.",
+      "We can't reach the kitchen right now. Try again, or browse the ingredients without a code.",
     );
   } finally {
     button.disabled = false;
-    button.textContent = "Join kitchen";
+    button.textContent = "Join session";
   }
 }
 
@@ -505,7 +517,7 @@ async function pick(id) {
   const img = $("#marker-img");
   img.classList.remove("missing");
   img.onerror = () => img.classList.add("missing");
-  img.src = `markers/${id}.png`; // must be the exact image from Unity's marker library
+  img.src = `markers/${id}_ar.png`; // must be the exact image from Unity's marker library
   try {
     // the brightness tip only needs to be seen once per visit
     $("#tip").hidden = sessionStorage.getItem("bakelab-tip") === "1";

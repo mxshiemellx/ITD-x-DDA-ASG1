@@ -43,7 +43,7 @@ function toArray(snapshot) {
 export function createPlayer(userId, username) {
   return set(ref(db, `players/${userId}`), {
     username: username,
-    createAt: serverTimestamp(),
+    createdAt: serverTimestamp(),
     totalBakes: 0,
     bestStars: 0,
     bestTimeSec: 0,
@@ -120,7 +120,7 @@ export function getRecipe(recipeId = "golden_ball") {
 
 // returns the kitchen or null if no record
 export function getKitchen(code) {
-  return get(ref(db, `kitchen/${code}`))
+  return get(ref(db, `kitchens/${code}`))
     .then((snapshot) => (snapshot.exists() ? snapshot.val() : null))
     .catch((error) => logError("getKitchen", error));
 }
@@ -128,7 +128,7 @@ export function getKitchen(code) {
 //live updates and returns an unsubscribe function
 export function watchKitchen(code, callback) {
   return onValue(
-    ref(db, `kitchen/${code}`),
+    ref(db, `kitchens/${code}`),
     (snapshot) => callback(snapshot.exists() ? snapshot.val() : null),
     (error) => console.log(`watchKitchen error: ${error}`),
   );
@@ -160,14 +160,14 @@ export function joinKitchen(code, name, ingredient, existingKey) {
     .catch((error) => logError("joinKitchen", error));
 }
 
-export function switchIngredient(code, helperKey, ingredients) {
-  return update(ref(db, `kitchen/${code}/helpers/${helperKey}`), {
+export function switchIngredient(code, helperKey, ingredient) {
+  return update(ref(db, `kitchens/${code}/helpers/${helperKey}`), {
     ingredient: ingredient,
   }).catch((error) => logError("switchIngredient", error));
 }
 
 export function leaveKitchen(code, helperKey) {
-  const helperRef = ref(db, `kitchen?${code}/helpers/${helperKey}`);
+  const helperRef = ref(db, `kitchens/${code}/helpers/${helperKey}`);
   return onDisconnect(helperRef)
     .cancel()
     .then(() => remove(helperRef))
