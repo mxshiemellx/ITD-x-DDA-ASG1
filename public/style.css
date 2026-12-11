@@ -1243,61 +1243,211 @@ table.board tr.flash td {
 
 /* ---------- small screens ---------- */
 @media (max-width: 760px) {
-  .navbar {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas: "logo logo" "left right";
-    row-gap: 0.4rem;
-    padding: 8px 16px;
+  body > header {
+    padding: 0.5rem 0.6rem 0;
   }
 
-  .logo {
+  header .navbar {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    grid-template-areas: "logo logo" "left right";
+    column-gap: 0.25rem;
+    row-gap: 0.1rem;
+    padding: 0.4rem 0.5rem 0.55rem;
+    border-radius: 1.5rem;
+  }
+
+  header .logo {
     grid-area: logo;
   }
 
-  .logo img {
-    height: 72px;
+  header .logo img {
+    height: 56px;
   }
 
-  .left-links {
+  header .left-links {
     grid-area: left;
-    padding-right: 0.8rem;
-    gap: 1.2rem;
+    justify-content: center;
+    padding: 0;
+    gap: 0.1rem;
   }
 
-  .right-links {
+  header .right-links {
     grid-area: right;
-    padding-left: 0.8rem;
-    gap: 1.2rem;
+    justify-content: center;
+    padding: 0;
+    gap: 0.1rem;
   }
 
-  .profile-name {
+  header .nav-links > li > a {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.92rem;
+  }
+
+  header .profile-btn {
+    gap: 0.35rem;
+    padding: 0.15rem 0.5rem 0.15rem 0.2rem;
+  } 
+
+  header .avatar {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.9rem;
+  }
+
+  header .profile-name {
     display: none;
   }
 
-  .hero, .story, .shapes {
-    grid-template-columns: 1fr;
+  .announce {
+    padding: 0.5rem 0.8rem;
+    font-size: 0.85rem;
   }
 
   .hero {
-    gap: 3.5rem;
-    padding-top: 2.5rem;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.1rem, 9vw, 2.8rem);
+  }
+
+  .hero .lead {
+    margin: 0.9rem 0 1.4rem;
+    font-size: 1.05rem;
+  }
+
+  .hero-cta {
+    gap: 0.75rem;
+  }
+
+  .hero-cta .btn {
+    flex: 1 1 auto;
+    padding: 0.75rem 1.1rem;
+  }
+
+  .hero-art {
+    max-width: 20rem;
+    padding-bottom: 1.5rem;
   }
 
   .ticket {
     left: 0;
+    bottom: 4%;
+    padding: 0.8rem 1rem;
+  }
+
+  .ticket-code span {
+    width: 2rem;
+    height: 2.5rem;
+    font-size: 1.25rem;
+  }
+
+  .float-chip {
+    right: 0;
+    top: 4%;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
   }
 
   .band {
     padding: 3rem 1.25rem;
   }
 
-  dialoog section {
-    padding: 2rem 1.25rem 1.5rem;
+  .band h2 {
+    margin-bottom: 1.5rem;
+  }
+
+  .story {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .badge-1983 {
+    max-width: 11rem;
+    font-size: 2.6rem;
+  }
+
+  #board {
+    overflow-x: auto;
+  }
+
+  .board th, .board td {
+    padding: 0.6rem 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .page-head {
+    padding: 2.5rem 1.25rem 1.5rem;
+  }
+
+  .steps {
+    padding: 1rem 1.25rem 2rem;
+  }
+
+  .steps li {
+    padding-left: 3.75rem;
+  }
+
+  dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 1.25rem;
+  }
+
+  dialog[data-view="pantry"] {
+    width: calc(100vw - 1rem);
+  }
+
+  dialog section {
+    padding: 2rem 1.1rem 1.25rem;
+  }
+
+  dialog h2 {
+    font-size: 1.5rem;
+  }
+
+  .code-boxes {
+    gap: 0.5rem;
+  }
+
+  .code-boxes input {
+    font-size: 1.6rem;
+  }
+
+  .pantry-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .arrows {
+    display: none;
   }
 
   .track {
-    margin: 1.4rem -1.25rem 0;
-    padding-inline: 1.25rem;
+    margin: 1.2rem -1.1rem 0;
+    padding-inline: 1.1rem;
+    scroll-padding: 0 1.1rem;
+  }
+
+  .ing-card {
+    flex-basis: min(15rem, 78vw);
+  }
+
+  .marker-view {
+    gap: 0.75rem;
+    padding-top: 3rem;
+  }
+
+  .marker-img {
+    width: min(86vw, 48dvh);
+  }
+
+  .marker-nav h2 {
+    min-width: 7rem;
+    font-size: 1.4rem;
   }
 
   .page {
@@ -1312,5 +1462,40 @@ table.board tr.flash td {
   .brand-copy {
     display: none;
   }
+
+  .panel {
+    padding: 1.5rem 1.1rem;
+  }
+
+  .panel h1 {
+    font-size: 2rem;
+  }
+
+  .account {
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  .acc-head h1 {
+    font-size: 1.7rem;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
-@media (prefers-reduced-motion: reduce) { .float-chip::before, .status[data-mode="needed"] { animation: none; } * { scroll-behavior: auto !important; } }
+
+/* very narrow phones (320 to 380 px wide) */
+@media (max-width: 380px) {
+  header .nav-links > li > a {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  header .logo img {
+    height: 48px;
+  }
+
+  .code-boxes input {
+    font-size: 1.4rem;
+  }
+}
