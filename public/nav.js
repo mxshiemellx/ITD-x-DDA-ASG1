@@ -8,10 +8,9 @@ onScroll();
 const slot = document.getElementById("nav-account");
 const loginLink = slot.innerHTML;
 
-function showProfile(user) {
-  const name = user.displayName || user.email.split("@")[0];
+function showProfile(user, username) {
   try {
-    localStorage.setItem("bakelabName", name);
+    localStorage.setItem("bakelabName", username); //pre-fills the play pop up
   } catch (error) {}
 
   slot.innerHTML = `
@@ -24,8 +23,8 @@ function showProfile(user) {
                 <button type="button" id="nav-logout">Log out</button>
             </div>
         </div>`;
-  slot.querySelector(".avatar").textContent = name[0].toUpperCase();
-  slot.querySelector(".profile-name").textContent = name;
+  slot.querySelector(".avatar").textContent = username[0].toUpperCase();
+  slot.querySelector(".profile-name").textContent = username;
 
   const button = slot.querySelector(".profile-btn");
   const menu = slot.querySelector(".profile-menu");
@@ -52,13 +51,22 @@ function showProfile(user) {
 }
 
 import("./auth.js")
-  .then(({ onUser }) => {
+  .then(({ onUser, ensurePlayer }) => {
     onUser((user) => {
-      if (user) {
-        showProfile(user);
-      } else {
+      if (!user) {
         slot.innerHTML = loginLink;
+        return;
       }
+      // show a name straight away, then swap in the username saved in the database,
+      // which is the name Unity shows too (accounts made in the game have no displayName)
+      const fallback = user.displayName || user.email.split("@")[0];
+      showProfile(user, fallback);
+      ensurePlayer(user)
+        .then((player) => {
+          if (player && player.username && player.username !== fallback)
+            showProfile(user, player.username);
+        })
+        .catch(() => {});
     });
   })
   .catch((error) => console.log(`nav: could not load auth.js: ${error}`));
