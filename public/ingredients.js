@@ -1,50 +1,56 @@
+// ingredients.js — the six pantry ingredients. Ids match the spec (§1) exactly, because the
+// database rules reject any other id and the marker image file names must match too.
+// The facts here are the fallback; the live ones come from ingredients/{id}/fact in the database.
 export const INGREDIENTS = [
   {
-    id: "pineapple",
-    name: "Pineapple",
+    id: "pineapple_slice",
+    name: "Pineapple Slice",
     step: "Step 1",
-    role: "Add the pineapple slice",
+    role: "Drag it into the bowl",
     tint: "#f6c94d",
-    fact: "In Hokkien, the word for pineapple, ong lai, sounds like “prosperity comes”, which is why the tarts are gifted at Chinese New Year.",
+    fact: "KELE cooks its pineapple jam slowly so it stays golden, not brown.",
   },
   {
     id: "spices",
     name: "Spices",
     step: "Step 2",
-    role: "Cinnamon and clove for the jam",
+    role: "Add with the sugar, then stir",
     tint: "#e2b27a",
-    fact: "A little cinnamon and clove adds warmth to the jam without hiding the pineapple.",
+    fact: "A little cinnamon and clove give pineapple jam its warm smell.",
   },
   {
     id: "sugar",
     name: "Sugar",
     step: "Step 2",
-    role: "Sweeten the jam",
+    role: "Add with the spices, then stir",
     tint: "#f3e6c9",
-    fact: "Cooked slowly with the fruit, sugar helps the jam thicken into a glossy filling.",
+    fact: "Sugar thickens the jam as the pineapple juice cooks away.",
   },
   {
     id: "flour",
     name: "Flour",
     step: "Step 3",
-    role: "The base of the pastry",
+    role: "Add with the butter",
     tint: "#ebe3cf",
-    fact: "Rubbing butter into flour coats the grains with fat, which keeps the pastry crumbly and tender.",
+    fact: "Low-protein flour keeps the pastry short and crumbly.",
   },
   {
     id: "butter",
     name: "Butter",
     step: "Step 3",
-    role: "Rub into the flour",
+    role: "Add with the flour",
     tint: "#f8dd8a",
-    fact: "Butter is what makes the pastry melt in your mouth, so the amount and the quality matter.",
+    fact: "Cold butter rubbed into flour makes the melt-in-the-mouth crust.",
   },
   {
     id: "egg",
     name: "Egg",
     step: "Steps 4 and 5",
-    role: "Dough, then egg wash",
+    role: "The dough, then the egg wash",
     tint: "#f1d9b5",
-    fact: "The yolk enriches the dough, and a brush of egg wash before baking gives the tarts their golden shine.",
+    fact: "An egg-yolk wash is what makes the tops shine gold.",
   },
 ];
+
+export const nameOf = (id) =>
+  (INGREDIENTS.find((i) => i.id === id) || {}).name || id;

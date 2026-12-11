@@ -11,10 +11,16 @@ import {
   updateProfile,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-import { app, createPlayer } from "./database.js";
+import { app, createPlayer, readPlayer } from "./database.js";
 
 const auth = getAuth(app);
 
+function logError(error) {
+  console.log(`ErrorCode: ${error.code} -> Message: ${error.message}`);
+  throw error;
+}
+
+// runs now and whenever someone logs in or out. callback gets the user, or null
 export function onUser(callback) {
   return onAuthStateChanged(auth, callback);
 }
@@ -44,6 +50,15 @@ export function friendlyError(error) {
   }
 }
 
+export function ensurePlayer(user) {
+  return readPlayer(user.uid).then((player) => {
+    if (player) return player;
+    const name = user.displayName || "";
+    if (name.length < 3 || name.length > 16) return null;
+    return createPlayer(user.uid, name).then(() => readPlayer(user.uid));
+  });
+}
+
 // create player (signup)
 export function createUser(username, email, password) {
   return createUserWithEmailAndPassword(auth, email, password)
@@ -52,7 +67,8 @@ export function createUser(username, email, password) {
       return updateProfile(user, { displayName: username }).then(() =>
         createPlayer(user.uid, username),
       );
-    });
+    })
+    .catch(logError);
 }
 
 // read player (login, logout)
@@ -60,7 +76,9 @@ export function logIn(email, password, remember) {
   return setPersistence(
     auth,
     remember ? browserLocalPersistence : browserSessionPersistence,
-  ).then(() => signInWithEmailAndPassword(auth, email, password));
+  )
+    .then(() => signInWithEmailAndPassword(auth, email, password))
+    .catch(logError);
 }
 
 export function logOut() {
@@ -69,5 +87,5 @@ export function logOut() {
 
 // update (forgot password)
 export function sendPasswordReset(email) {
-  return sendPasswordResetEmail(auth, email);
+  return sendPasswordResetEmail(auth, email).catch(logError);
 }
