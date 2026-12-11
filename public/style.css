@@ -73,7 +73,7 @@ img {
 
 /* ---------- navbar ---------- */
 :root {
-  --logo-h: 64px;
+  --logo-h: 100px;
 }
 
 body > header {
@@ -123,7 +123,7 @@ body > header {
 .profile-btn {
   display: inline-block;
   padding: 0.5rem 1.05rem;
-  font: 600 1.05rem var(--sans);
+  font: 600 1.5rem var(--sans);
   color: var(--inkcharcoal);
   text-decoration: none;
   border-radius: 999px;
@@ -182,7 +182,6 @@ body > header {
 
 .logo img {
   height: var(--logo-h);
-  width: auto;
   display: block;
   transition: transform 0.2s;
 }
@@ -919,16 +918,19 @@ dialog .btn-link {
   background-image: var(--hatch);
 }
 
-.brand-name {
+.brand-logo {
   align-self: flex-start;
-  padding: 0.3rem 1.2rem;
-  font: 800 1.5rem var(--display);
+  padding: 0.7rem 1.6rem;
   text-decoration: none;
-  background: var(--warmcream);
+  background: rgba(243, 230,201, 1);
   border-radius: 999px;
   box-shadow: var(--soft);
 }
 
+.brand img {
+  height: var(--logo-h);
+  display: block;
+}
 .brand-copy {
   max-width: 26rem;
   padding: 1.8rem;
