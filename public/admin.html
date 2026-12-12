@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="robots" content="noindex">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+        <title>Staff dashboard · BakeLab</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+        <header>
+            <nav class="navbar">
+                <ul class="nav-links left-links">
+                    <li><a href="#play" data-play>Play</a></li>
+                    <li><a href="learn.html">Learn</a></li>
+                </ul>
+                <a href="index.html" class="logo">
+                    <img src="images/bakelab-logo.png" alt="BakeLab logo">
+                </a>
+                <ul class="nav-links right-links">
+                    <li><a href="https://kele.sg" target="_blank" rel="noopener">Shop</a></li>
+                    <li id="nav-account"><a href="login.html">Login</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="admin">
+            <p class="empty admin-wait" id="admin-wait">Checking your account...</p>
+
+            <!-- signed out: staff sign in -->
+            <section class="panel" id="admin-login" hidden>
+                <div class="card">
+                    <h1>Staff sign in</h1>
+                    <p class="subtitle">The KELE dashboard for BakeLab AR. Admin accounts only.</p>
+                    <form id="admin-form" novalidate>
+                        <div class="field">
+                            <label for="admin-email">Email</label>
+                            <input id="admin-email" type="email" autocomplete="email" required>
+                        </div>
+                        <div class="field">
+                            <label for="admin-password">Password</label>
+                            <input id="admin-password" type="password" autocomplete="current-password" required>
+                        </div>
+                        <p class="message" id="admin-message" role="alert" hidden></p>
+                        <button class="btn" type="submit">Sign in</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- signed in, but not in admins/ -->
+            <section class="panel" id="admin-denied" hidden>
+                <div class="card">
+                    <h1>Not an admin</h1>
+                    <p class="subtitle">This account isn't a BakeLab admin. Ask an admin to give you access from the Players and admins list.</p>
+                    <p class="card-note">Your user ID is <span class="code" id="denied-uid"></span>. If it's already under <span class="code">admins</span> in the database, publish the latest database rules and reload.</p>
+                    <button class="btn btn-ghost" type="button" data-logout>Log out</button>
+                </div>
+            </section>
+
+            <!-- the dashboard -->
+            <div id="admin-app" hidden>
+                <div class="admin-head">
+                    <div>
+                        <h1>Staff dashboard</h1>
+                        <p>Signed in as <strong id="admin-name"></strong> · <span class="live" id="admin-live">Connecting...</span></p>
+                    </div>
+                    <button class="btn btn-ghost" type="button" data-logout>Log out</button>
+                </div>
+
+                <div class="stats">
+                    <div class="stat"><span>Bakes today</span><strong id="st-today">0</strong></div>
+                    <div class="stat"><span>Average stars</span><strong id="st-stars">—</strong><small>last 50 bakes</small></div>
+                    <div class="stat"><span>Players</span><strong id="st-players">0</strong></div>
+                    <div class="stat"><span>Baking now</span><strong id="st-kitchens">0</strong><small>live kitchens</small></div>
+                    <div class="stat"><span>Vouchers used</span><strong id="st-vouchers">0</strong><small id="st-vouchers-note">of 0 earned</small></div>
+                </div>
+
+                <div class="admin-grid">
+                    <section class="admin-card wide">
+                        <div class="card-head">
+                            <h2>Kitchens baking now</h2>
+                            <button class="btn btn-small btn-ghost" type="button" id="clear-stale">Clear stale kitchens</button>
+                        </div>
+                        <p class="card-note">Live from the game. A kitchen is stale when it hasn't changed for 30 minutes.</p>
+                        <div class="table-wrap" id="kitchens"><p class="empty">Loading...</p></div>
+                    </section>
+
+                    <section class="admin-card">
+                        <h2>Announcement</h2>
+                        <p class="card-note">Shows in the game and on the home page as soon as you publish.</p>
+                        <form id="announce-form" novalidate>
+                            <div class="field">
+                                <div class="field-head"><label for="announce-text">Message</label><span class="count" id="announce-count">0/80</span></div>
+                                <textarea id="announce-text" maxlength="80" rows="3"></textarea>
+                            </div>
+                            <label class="check"><input type="checkbox" id="announce-on"> Show the announcement</label>
+                            <p class="message" id="announce-message" role="status" hidden></p>
+                            <button class="btn" type="submit">Publish</button>
+                        </form>
+                        <p class="card-note live-now">Live now: <strong id="announce-live">—</strong></p>
+                    </section>
+
+                    <section class="admin-card">
+                        <h2>Stars in the last 50 bakes</h2>
+                        <p class="card-note">How often players reach each star rating.</p>
+                        <div class="bars" id="star-bars"></div>
+                    </section>
+
+                    <section class="admin-card wide">
+                        <h2>Recent bakes</h2>
+                        <div class="table-wrap" id="bakes"><p class="empty">Loading...</p></div>
+                    </section>
+
+                    <section class="admin-card wide">
+                        <div class="card-head">
+                            <h2>Vouchers</h2>
+                            <input type="search" id="voucher-search" placeholder="Find a code or player" aria-label="Find a voucher by code or player">
+                        </div>
+                        <p class="card-note">At the counter: find the customer's code, check it's ready, then mark it used.</p>
+                        <div class="table-wrap" id="vouchers"><p class="empty">Loading...</p></div>
+                    </section>
+
+                    <section class="admin-card wide">
+                        <div class="card-head">
+                            <h2>Players and admins</h2>
+                            <input type="search" id="player-search" placeholder="Search players" aria-label="Search players">
+                        </div>
+                        <p class="card-note">Admins can use this dashboard. You can't remove your own admin access.</p>
+                        <div class="table-wrap" id="players"><p class="empty">Loading...</p></div>
+                    </section>
+
+                    <section class="admin-card wide">
+                        <h2>Ingredient facts</h2>
+                        <p class="card-note">Helpers see these on their phone when the chef adds the ingredient.</p>
+                        <div id="facts"><p class="empty">Loading...</p></div>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Made by Adam Clark and Isaiah Tsai for ITD &amp; DDA 2026. Code on GitHub: <a href="https://github.com/mxshiemellx/ITD-x-DDA-ASG1" target="_blank" rel="noopener">website</a> and <a href="https://github.com/adamjcc/ITD_DDA_ASG1" target="_blank" rel="noopener">AR game</a>.</p>
+            <p>BakeLab AR is a student concept inspired by KELE. It is not an official KELE product.</p>
+        </footer>
+
+        <script type="module" src="nav.js"></script>
+        <script type="module" src="play.js"></script>
+        <script type="module" src="admin.js"></script>
+    </body>
+</html>

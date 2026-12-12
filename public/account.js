@@ -2,7 +2,7 @@
 // Unity writes the stats and the recent bakes; the web only reads them.
 
 import { onUser, ensurePlayer } from "./auth.js";
-import { getRecentBakes } from "./database.js";
+import { getRecentBakes, getVouchers } from "./database.js";
 
 const $ = (id) => document.getElementById(id);
 const formatDate = (ms) =>
@@ -44,6 +44,36 @@ function showRecent(bakes) {
   holder.appendChild(table);
 }
 
+// one ticket-style card per voucher: value, why it was earned, the code and whether it's used
+function showVouchers(vouchers) {
+  const holder = $("acc-vouchers");
+  holder.innerHTML = "";
+  if (vouchers.length === 0) {
+    holder.innerHTML = `<p class="empty">No vouchers yet. Finish a bake in the game to earn your first one.</p>`;
+    return;
+  }
+  vouchers.forEach((voucher) => {
+    const card = document.createElement("article");
+    card.className = voucher.redeemedAt ? "voucher is-used" : "voucher";
+    card.innerHTML = `
+      <div class="voucher-value"></div>
+      <div class="voucher-body">
+        <h3></h3>
+        <p class="voucher-reason"></p>
+        <p class="voucher-code"></p>
+        <p class="voucher-status"></p>
+      </div>`;
+    card.querySelector(".voucher-value").textContent = `$${voucher.value}`;
+    card.querySelector("h3").textContent = voucher.title;
+    card.querySelector(".voucher-reason").textContent = voucher.reason;
+    card.querySelector(".voucher-code").textContent = voucher.code;
+    card.querySelector(".voucher-status").textContent = voucher.redeemedAt
+      ? `Used on ${formatDate(voucher.redeemedAt)}`
+      : `Ready to use · earned ${formatDate(voucher.earnedAt)}`;
+    holder.appendChild(card);
+  });
+}
+
 function showAccount(user, player) {
   const p = player || {};
   const username = p.username || user.displayName || user.email.split("@")[0];
@@ -61,6 +91,13 @@ function showAccount(user, player) {
     p.createdAt || Number(user.metadata.createdAt),
   );
   $("account").hidden = false;
+
+  getVouchers(user.uid)
+    .then(showVouchers)
+    .catch(() => {
+      $("acc-vouchers").innerHTML =
+        `<p class="empty">Vouchers are offline right now.</p>`;
+    });
 
   getRecentBakes(user.uid, 10)
     .then(showRecent)

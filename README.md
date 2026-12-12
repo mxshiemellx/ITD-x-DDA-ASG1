@@ -1,8 +1,8 @@
-# BakeLab AR x: the website
+# BakeLab AR × KELE: the website
 
 ITD x DDA ASG1 · Made by Adam Clark and Isaiah Tsai
 
-BakeLab AR is a phone AR game where you bake KELE's golden pineapple balls on any real table. One phone is the kitchen: it places a 3D worktable with a bowl, pot, tray and oven. The ingredients are image cards: printed, or shown on friends' phones through our website. Point the camera at a card and its 3D ingredient appears. Drag it into the bowl, hold to stir the jam, then slide the tray into the oven and take it out in the golden zone. Finish quickly and cleanly and you earn up to 3 stars, a spot on the live leaderboard, and a new page in your recipe book.
+BakeLab AR is a phone AR game where you bake KELE's golden pineapple balls or open-faced pineapple tarts on any real table. One phone is the kitchen: it places a 3D worktable with a bowl, pot, tray and oven. The ingredients are image cards: printed, or shown on friends' phones through our website. Point the camera at a card and its 3D ingredient appears. Drag it into the bowl, hold to stir the jam, then slide the tray into the oven and take it out in the golden zone. Finish quickly and cleanly and you earn up to 3 stars, a spot on the live leaderboard, and a new page in your recipe book.
 
 Behind the game is Firebase. Accounts work in the game and on the website, every bake is saved, the leaderboard and announcements update live, and friends can join your live kitchen from the website with a 4-character code. Their phone then shows the exact ingredient card you need next.
 
@@ -10,8 +10,9 @@ Pineapple tarts are usually a Chinese New Year snack. KELE wants them to be a Si
 
 > BakeLab is a student concept inspired by [KELE](https://kele.sg). It is not affiliated with KELE.
 
-[**Live site:**](https://ajxit-itdxdda.web.app/)https://ajxit-itdxdda.web.app/
-[**Unity game repo:**](https://github.com/adamjcc/ITD_DDA_ASG1)https://github.com/adamjcc/ITD_DDA_ASG1
+- **Live site:** https://ajxit-itdxdda.web.app
+- **Unity game repo:** https://github.com/adamjcc/ITD_DDA_ASG1
+- **Google Drive (APK, videos, walkthrough PDF):** https://tinyurl.com/itd-dda-asg1
 
 ## Contents
 
@@ -50,7 +51,7 @@ A website with two jobs:
 | -------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | **Friends joining a bake** | Join in seconds, with nothing to install                   | A 4-character code, no account needed, and it works in any phone browser      |
 | **The chef (game player)** | Helpers who can find and show the right ingredient quickly | Cards light up live when an ingredient is needed, with a one-tap switch       |
-| **New players**            | To know what they are about to do                          | A Learn page with the six steps, matching the game's recipe                   |
+| **New players**            | To know what they are about to do                          | A Learn page with the six steps of each recipe, matching the game's recipes   |
 | **Returning players**      | To see their progress                                      | A leaderboard and an account page with best stars, best time and recent bakes |
 | **KELE (the brand)**       | More attention and customers                               | The site is branded around KELE and links straight to its shop                |
 
@@ -60,8 +61,8 @@ A website with two jobs:
 
 | Page                                | What it does                                                                                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Home** (`index.html`)             | Intro, how a bake works, a **live leaderboard** and a live **announcement strip**, both read from Firebase                                             |
-| **Learn** (`learn.html`)            | The six recipe steps, loaded live from the database so they always match the game (built-in fallback if offline)                                       |
+| **Home** (`index.html`)             | Intro, how a bake works, a **live leaderboard** with a tab per recipe (balls, tarts) and a live **announcement strip**, both read from Firebase         |
+| **Learn** (`learn.html`)            | The six steps of each recipe (tabs; `?recipe=open_tart` opens the tarts), loaded live from the database so they match the game (fallback: `recipes.js`)  |
 | **Play** (pop-up on every page)     | Enter the 4-character kitchen code, browse the pantry carousel, pick an ingredient, and show its marker full screen. It updates live as the chef plays |
 | **Shop**                            | Links out to [kele.sg](https://kele.sg)                                                                                                                |
 | **Log in / Sign up** (`login.html`) | Email and password accounts shared with the Unity game, plus forgot password                                                                           |
@@ -84,11 +85,11 @@ A website with two jobs:
 
 | Content                                                                      | Where it comes from                                       | Shown on                            |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------- |
-| Recipe name, steps, instructions, ingredient chips                           | `recipes/golden_ball` (fallback text built into the page) | Learn                               |
+| Recipe name, steps, instructions, ingredient chips                           | `recipes/{golden_ball, open_tart}` (fallback in `recipes.js`) | Learn                               |
 | Ingredient names, steps, descriptions                                        | `ingredients.js` (built in)                               | Play pop-up cards                   |
 | Ingredient fun facts                                                         | `ingredients/{id}/fact` (fallback in `ingredients.js`)    | Play pop-up cards and marker screen |
 | Live kitchen state: step, needed, added, used, in view, helpers, result      | `kitchens/{code}`                                         | Play pop-up                         |
-| Top 10 bakers: rank, name, stars, time, score                                | `leaderboard/golden_ball`                                 | Home                                |
+| Top 10 bakers: rank, name, stars, time, score                                | `leaderboard/{golden_ball, open_tart}`                    | Home                                |
 | Announcement text                                                            | `config`                                                  | Home                                |
 | Username, email, best stats, recent bakes                                    | `players/{uid}` (email comes from Firebase Auth)          | Account page, navbar                |
 | "How a bake works" and the KELE story (since 1983, Jurong West to Chinatown) | Written for this site                                     | Home                                |
@@ -288,10 +289,10 @@ All colours are variables at the top of `style.css`. Accessibility: the pop-up u
 | `players/{uid}/recent`         | read own                    | Recent bakes                         |
 | `kitchens/{code}`              | read (live)                 | The pantry                           |
 | `kitchens/{code}/helpers/{id}` | create, update, remove      | Joining a kitchen                    |
-| `leaderboard/golden_ball`      | read (live)                 | Home page leaderboard                |
+| `leaderboard/{recipeId}`       | read (live)                 | Home page leaderboard (one tab each) |
 | `config`                       | read (live)                 | Announcement strip                   |
 | `ingredients/{id}`             | read                        | Fun facts on cards                   |
-| `recipes/golden_ball`          | read                        | Learn page                           |
+| `recipes/{recipeId}`           | read                        | Learn page                           |
 
 ---
 
@@ -303,7 +304,8 @@ All colours are variables at the top of `style.css`. Accessibility: the pop-up u
 
 ```
 ├── index.html            Home page
-├── learn.html            Recipe steps
+├── learn.html            Recipe steps (a tab per recipe)
+├── recipes.js            The two recipes: names, built-in steps, the recipe tabs
 ├── login.html            Log in, sign up and forgot password (one page, three screens)
 ├── account.html          Player profile
 ├── pantry.html           Redirects to the Play pop-up (keeps old links working)
@@ -395,10 +397,11 @@ Any static host works (GitHub Pages, Firebase Hosting, Netlify). Upload every fi
 | Node                      | What to include                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `players`                 | At least two players, one of them with `recent` bakes                                                           |
-| `leaderboard/golden_ball` | 3 to 5 entries: `username`, `bestStars`, `bestTimeSec`, `score`                                                 |
+| `leaderboard/{recipeId}`  | 3 to 5 entries per recipe (`golden_ball`, `open_tart`): `username`, `bestStars`, `bestTimeSec`, `score`        |
 | `config`                  | `announcement` text and `announcementOn: true`                                                                  |
 | `ingredients`             | All six ingredients with a `fact`                                                                               |
-| `recipes/golden_ball`     | `name`, `enabled` and the six `steps`                                                                           |
+| `recipes/{recipeId}`      | `golden_ball` and `open_tart`: `name`, `enabled` and the six `steps`                                            |
+| `admins`                  | Our two admin accounts (AdminStaff11 and AdamJC123), so the dashboard works straight after an import            |
 | `kitchens`                | One sample kitchen (see below), added just before exporting, because real kitchens are deleted when a bake ends |
 
 Example player:
@@ -560,7 +563,8 @@ Tick or untick these after your own testing.
 - [x] Responsive layout for phones, tablets and desktop
 - [x] Firebase config set up in `config.js`
 - [x] Hosted externally (bonus): [tick when deployed]
-- [ ] Admin dashboard (`admin.html`): not built
+- [x] Admin dashboard (`admin.html`): live stats, kitchens baking now (close / clear stale), recent bakes and a star chart, announcement editor, ingredient fact editing, voucher lookup (Mark used / Undo), and players list where admins can make other players admins. Only accounts in `admins/{uid}` get in; a "Staff dashboard" link appears in the profile menu for them
+- [x] KELE vouchers on the account page (`vouchers/{uid}`): $5 for a first bake and $3 for a first 3-star bake, earned in the game, with their codes and Ready / Used status
 
 ---
 
@@ -582,13 +586,13 @@ Tick or untick these after your own testing.
 - The website never starts a bake. Kitchens are always created by the Unity game.
 - A phone is counted as a helper only once it picks an ingredient, not when it enters the code.
 - Usernames are 3 to 16 characters but are not checked for uniqueness.
-- The admin dashboard from the spec (`admin.html`) is not built yet.
+- Vouchers are a concept reward: staff mark them used on the dashboard, but they aren't linked to KELE's tills.
 - Wake lock and vibration depend on the phone's browser (vibration is Android only).
 
 ---
 
 ## Credits and licence
 
-- Website: [isaiah]
-- Unity game and Firebase rules: [adam]
+- Website: Isaiah Tsai
+- Unity game and Firebase rules: Adam Clark
 - Inspired by [KELE](https://kele.sg), the Singapore pineapple tart bakery.

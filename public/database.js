@@ -14,6 +14,7 @@ import {
   query,
   orderByChild,
   limitToLast,
+  startAt,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 import { firebaseConfig } from "./config.js";
 
@@ -73,9 +74,11 @@ export function getRecentBakes(userId, count = 10) {
 
 // ---------- leaderboard, config, content (public reads) ----------
 // live top bakers, highest score first. returns an unsubscribe function
-export function watchLeaderboard(callback, onError, count = 10) {
+// Live top scores for one recipe ("golden_ball" or "open_tart"). Returns a function that
+// stops listening, so the home page can switch recipes without two listeners running.
+export function watchLeaderboard(recipeId, callback, onError, count = 10) {
   const q = query(
-    ref(db, "leaderboard/golden_ball"),
+    ref(db, `leaderboard/${recipeId}`),
     orderByChild("score"),
     limitToLast(count),
   );
@@ -172,4 +175,91 @@ export function leaveKitchen(code, helperKey) {
     .cancel()
     .then(() => remove(helperRef))
     .catch((error) => logError("leaveKitchen", error));
+}
+
+// ---------- vouchers (Unity awards them, spec: vouchers/{uid}/{voucherId}) ----------
+// the player's KELE vouchers, newest first
+export function getVouchers(userId) {
+  return get(ref(db, `vouchers/${userId}`))
+    .then((snapshot) =>
+      toArray(snapshot).sort((a, b) => (b.earnedAt || 0) - (a.earnedAt || 0)),
+    )
+    .catch((error) => logError("getVouchers", error));
+}
+
+// ---------- admin dashboard (admin.html). The rules only let admins do these. ----------
+// true if admins/{uid} exists. every user may read their own admins entry
+export function isAdmin(userId) {
+  return get(ref(db, `admins/${userId}`))
+    .then((snapshot) => snapshot.val() === true)
+    .catch(() => false);
+}
+
+// live watchers. each returns an unsubscribe function
+function watchValue(path, callback, onError) {
+  return onValue(
+    ref(db, path),
+    (snapshot) => callback(snapshot.val() || {}),
+    onError,
+  );
+}
+
+export const watchKitchens = (callback, onError) =>
+  watchValue("kitchens", callback, onError);
+export const watchPlayers = (callback, onError) =>
+  watchValue("players", callback, onError);
+export const watchAdmins = (callback, onError) =>
+  watchValue("admins", callback, onError);
+export const watchAllVouchers = (callback, onError) =>
+  watchValue("vouchers", callback, onError);
+export const watchConfig = (callback, onError) =>
+  watchValue("config", callback, onError);
+export const watchIngredients = (callback, onError) =>
+  watchValue("ingredients", callback, onError);
+
+// the latest bakes, newest first
+export function watchBakes(callback, onError, count = 50) {
+  const q = query(ref(db, "bakes"), orderByChild("completedAt"), limitToLast(count));
+  return onValue(q, (snapshot) => callback(toArray(snapshot).reverse()), onError);
+}
+
+// every bake since a time (ms), for "bakes today"
+export function watchBakesSince(since, callback, onError) {
+  const q = query(ref(db, "bakes"), orderByChild("completedAt"), startAt(since));
+  return onValue(q, (snapshot) => callback(toArray(snapshot)), onError);
+}
+
+export function saveAnnouncement(text, on) {
+  return update(ref(db, "config"), {
+    announcement: text,
+    announcementOn: on,
+  }).catch((error) => logError("saveAnnouncement", error));
+}
+
+export function saveIngredientFact(id, fact) {
+  return set(ref(db, `ingredients/${id}/fact`), fact).catch((error) =>
+    logError("saveIngredientFact", error),
+  );
+}
+
+export function closeKitchen(code) {
+  return remove(ref(db, `kitchens/${code}`)).catch((error) =>
+    logError("closeKitchen", error),
+  );
+}
+
+// make someone an admin (true) or take it away (false removes the entry)
+export function setAdmin(userId, makeAdmin) {
+  const adminRef = ref(db, `admins/${userId}`);
+  return (makeAdmin ? set(adminRef, true) : remove(adminRef)).catch((error) =>
+    logError("setAdmin", error),
+  );
+}
+
+// counter staff: mark a voucher used, or undo a mistake
+export function setVoucherRedeemed(userId, voucherId, redeemed) {
+  const stampRef = ref(db, `vouchers/${userId}/${voucherId}/redeemedAt`);
+  return (redeemed ? set(stampRef, Date.now()) : remove(stampRef)).catch(
+    (error) => logError("setVoucherRedeemed", error),
+  );
 }

@@ -13,8 +13,8 @@
         <header>
             <nav class="navbar">
                 <ul class="nav-links left-links">
-                    <li><a href="learn.html">Learn</a></li>
                     <li><a href="#play" data-play>Play</a></li>
+                    <li><a href="learn.html">Learn</a></li>
                 </ul>
                 <a href="index.html" class="logo">
                     <img src="images/bakelab-logo.png" alt="BakeLab logo">
@@ -27,10 +27,15 @@
         </header>
         <main>
             <div class="page-head">
-                <p class="eyebrows">Learn</p>
-                <h1 id="recipe-title">Six Steps to a golden pineapple tart</h1>
-                <p class="lead">This is the order you follow in the game. Each ingredient comes from a friend's phone in the pantry</p>
+                <a class="back-link" href="index.html" id="back-link">Back</a>
+                <p class="eyebrow">Learn</p>
+                <h1 id="recipe-title">Six steps to golden pineapple balls</h1>
+                <p class="lead">This is the order you follow in the game. Each ingredient comes from a friend's phone in the pantry.</p>
                 <p class="note">This is the traditional home method, not KELE's own secret recipe.</p>
+                <div class="recipe-tabs" id="recipe-tabs" aria-label="Choose a recipe">
+                    <button type="button" data-recipe="golden_ball" aria-selected="true">Pineapple balls</button>
+                    <button type="button" data-recipe="open_tart" aria-selected="false">Pineapple tarts</button>
+                </div>
             </div>
             <ol class="steps" id="steps">
                 <li><h3>Prepare the pineapple</h3><p>Add the pineapple slice to the pot. Its natural tang is what the whole tart is built around.</p><div class="chips"><span class="chip">Pineapple</span><span class="chip action">Tap Add</span></div></li>
@@ -41,14 +46,17 @@
                 <li><h3>Bake</h3><p>Grab the tray, drop it into the oven and take it out while the bar is in the golden zone. Too early or too late costs you stars.</p><div class="chips"><span class="chip action">Grab and drop</span></div></li>
             </ol>
             <div class="shapes">
-                <article class="title"><h3>Open-faced tart</h3><p>A buttery pastry base with a spoonful of pineapple jam on top.</p></article>
-                <article class="title"><h3>Pineapple ball</h3><p>The same pastry and jam, with the jam wrapped inside a bite-sized ball.</p></article>
+                <article class="title"><h3>Open-faced tart</h3><p>A buttery pastry base with a spoonful of pineapple jam on top. The jam is cooked in one go, and flour is used twice: in the pastry and to cut the cases.</p></article>
+                <article class="title"><h3>Pineapple ball</h3><p>The same pastry and jam, with the jam wrapped inside a bite-sized ball. Both are in the game: pick one on the menu.</p></article>
             </div>
             <div class="page-head" style="padding-top:0;padding-bottom:4rem">
                 <a class="btn" href="#play" data-play>Start a bake session</a>
             </div>
         </main>
-        <footer class="footer">BakeLab AR is a student concept inspired by KELE. It is not an official KELE product.</footer>
+        <footer class="footer">
+            <p>Made by Adam Clark and Isaiah Tsai for ITD &amp; DDA 2026. Code on GitHub: <a href="https://github.com/mxshiemellx/ITD-x-DDA-ASG1" target="_blank" rel="noopener">website</a> and <a href="https://github.com/adamjcc/ITD_DDA_ASG1" target="_blank" rel="noopener">AR game</a>.</p>
+            <p>BakeLab AR is a student concept inspired by KELE. It is not an official KELE product.</p>
+        </footer>
 
         <script type="module" src="nav.js"></script>
         <script type="module" src="play.js"></script>

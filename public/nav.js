@@ -20,6 +20,7 @@ function showProfile(user, username) {
             </button>
             <div class="profile-menu" hidden>
                 <a href="account.html">My account</a>
+                <a href="admin.html" data-admin hidden>Staff dashboard</a>
                 <button type="button" id="nav-logout">Log out</button>
             </div>
         </div>`;
@@ -43,6 +44,15 @@ function showProfile(user, username) {
       button.focus();
     }
   });
+  // admins also get a link to the staff dashboard (admins/{uid} is readable by its owner)
+  import("./database.js")
+    .then(({ isAdmin }) => isAdmin(user.uid))
+    .then((admin) => {
+      const link = slot.querySelector("[data-admin]");
+      if (link) link.hidden = !admin;
+    })
+    .catch(() => {});
+
   slot.querySelector("#nav-logout").addEventListener("click", () => {
     import("./auth.js")
       .then(({ logOut }) => logOut())

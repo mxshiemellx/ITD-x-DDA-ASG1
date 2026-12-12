@@ -80,7 +80,7 @@ body > header {
   position: sticky;
   top: 0;
   z-index: 50;
-  padding: 0.75rem 1rem 0;
+  padding: 0.5rem 1rem 0;
 }
 
 .navbar {
@@ -89,7 +89,7 @@ body > header {
   align-items: center;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 0.45rem 0.9rem;
+  padding: 0.25rem 0.5rem;
   background: rgba(243, 230,201, 0.88);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -106,28 +106,28 @@ body > header {
     display: flex;
     align-items: center;
     list-style: none;
-    gap: 0.3rem;
+    gap: 0.6rem;
 }
 
 .left-links {
-    justify-content: flex-end;
-    padding-right: 1.5rem;
+    justify-content: flex-start;
+    padding-right: 1rem;
 }
 
 .right-links {
-    justify-content: flex-start;
-    padding-left: 1.5rem;
+    justify-content: flex-end;
+    padding-left: 1rem;
 }
 
 .navbar a,
 .profile-btn {
   display: inline-block;
-  padding: 0.5rem 1.05rem;
-  font: 600 1.5rem var(--sans);
+  padding: 0.4rem 0.95rem;
+  font: 600 1.02rem var(--sans);
   color: var(--inkcharcoal);
   text-decoration: none;
   border-radius: 999px;
-  transition: backgroud 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
 
 .nav-links a:hover {
@@ -148,7 +148,7 @@ body > header {
   background: #f0bd2f;
 }
 
-.nav-links a [data-play]::before {
+.nav-links a[data-play]::before {
   content: "";
   display: inline-block;
   margin-right: 0.5rem;
@@ -181,7 +181,7 @@ body > header {
 }
 
 .logo img {
-  height: var(--logo-h);
+  height: 46px;
   display: block;
   transition: transform 0.2s;
 }
@@ -198,7 +198,7 @@ body > header {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.3rem 0.8rem 0.3rem 0.35rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.25rem;
   background: var(--warmcream);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -218,9 +218,9 @@ body > header {
 .avatar {
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  font: 800 1rem var(--display);
+  width: 1.9rem;
+  height: 1.9rem;
+  font: 800 0.95rem var(--display);
   background: var(--pineapple);
   border-radius: 50%;
 }
@@ -230,7 +230,7 @@ body > header {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .profile-menu {
@@ -273,11 +273,11 @@ body > header {
     align-items: center;
     max-width: 70rem;
     margin: 0 auto;
-    padding: 4.5rem 1.5rem;
+    padding: 2.5rem 1.5rem 4rem;
 }
 
 .hero h1 {
-    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+    font-size: clamp(2.3rem, 4.4vw, 3.5rem);
     font-weight: 800;
 }
 
@@ -296,13 +296,109 @@ body > header {
     position: relative;
     width: 100%;
     max-width: 26rem;
-    aspect-ratio: 1;
     margin: 0 auto;
+    padding: 1.5rem 0;
+}
+
+/* BakeLab x KELE lockup above the headline */
+.cobrand {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+    padding: 0.5rem 1.6rem 0.5rem 1.1rem;
+    background: var(--pastrycream); /* same cream as the BakeLab logo's own background */
+    border-radius: 999px;
+    box-shadow: var(--soft);
+}
+
+.cobrand-bl {
+    height: 3.6rem;
+}
+
+.cobrand-kele {
+    height: 2.8rem;
+}
+
+.cobrand-x {
+    font: 800 1.5rem var(--display);
+    color: var(--crustdeep);
+}
+
+.hero-points {
+    display: grid;
+    gap: 0.55rem;
+    max-width: 34rem;
+    margin: -0.6rem 0 1.9rem;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-points li {
+    position: relative;
+    padding-left: 1.6rem;
+    color: var(--muted);
+}
+
+.hero-points li::before {
+    content: "";
+    position: absolute;
+    left: 0.2rem;
+    top: 0.45em;
+    width: 0.7rem;
+    height: 0.7rem;
+    background: var(--pineapple);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(246, 201, 77, 0.3);
+}
+
+.hero-points strong {
+    color: var(--inkcharcoal);
+}
+
+/* the website on a helper's phone, in a simple phone frame */
+.phone-mock {
+    position: relative;
+    z-index: 1;
+    width: 58%;
+    margin: 0 auto;
+    aspect-ratio: 9 / 18;
+    overflow: hidden;
+    background: #fff;
+    border: 0.6rem solid var(--inkcharcoal);
+    border-radius: 2.2rem;
+    box-shadow: 0 28px 56px rgba(37, 37, 54, 0.28);
+    transform: rotate(3deg);
+}
+
+.phone-mock::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    z-index: 1;
+    width: 32%;
+    height: 0.9rem;
+    background: var(--inkcharcoal);
+    border-radius: 999px;
+    transform: translateX(-50%);
+}
+
+.phone-mock img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
 }
 
 .tart {
     position: absolute;
-    inset: 0;
+    top: 50%;
+    left: 50%;
+    width: 104%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
     border-radius: 50%;
     background-color: var(--pineapple);
     background-image: var(--hatch);
@@ -311,6 +407,7 @@ body > header {
 
 .ticket {
     position: absolute;
+    z-index: 2;
     left: -1.5rem;
     bottom: 8%;
     padding: 1.1rem 1.3rem;
@@ -344,6 +441,7 @@ body > header {
 
 .float-chip {
     position: absolute;
+    z-index: 2;
     right: -0.5rem;
     top: 9%;
     display: flex;
@@ -455,7 +553,45 @@ body > header {
   color: var(--muted);
 }
 
+.footer p {
+  margin: 0.3rem 0;
+}
+
+.footer a {
+  color: var(--crustdeep);
+  font-weight: 600;
+}
+
 /* ---------- learn ---------- */
+/* Learn page: back to where you came from */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.2rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.75rem;
+  font: 700 0.95rem var(--sans);
+  color: var(--inkcharcoal);
+  text-decoration: none;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--inkcharcoal);
+  transition: background 0.15s, color 0.15s;
+}
+
+.back-link::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+
+.back-link:hover {
+  color: var(--warmcream);
+  background: var(--inkcharcoal);
+}
+
 .page-head {
   max-width: 46rem;
   margin: 0 auto;
@@ -1053,9 +1189,11 @@ dialog .btn-link {
 
 .input-wrap {
   position: relative;
+  margin-top: 0.35rem;
 }
 
 .input-wrap input {
+  margin-top: 0;
   padding-right: 4.5rem;
 }
 
@@ -1069,7 +1207,7 @@ dialog .btn-link {
   background: none;
   border: 0;
   border-radius: 6px;
-  transform: translateY(-15%);
+  transform: translateY(-50%);
   cursor: pointer;
 }
 
@@ -1157,6 +1295,37 @@ dialog .btn-link {
   background: var(--pineapple);
 }
 
+/* "Pineapple balls / Pineapple tarts" tabs: the same look as the game's menu tabs */
+.recipe-tabs {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 0.3rem;
+  background: var(--pastrycream);
+  border-radius: 999px;
+}
+
+.recipe-tabs button {
+  padding: 0.5rem 1.1rem;
+  font: 700 0.95rem var(--sans);
+  color: var(--crustdeep);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.recipe-tabs button[aria-selected="true"] {
+  color: var(--warmcream);
+  background: var(--inkcharcoal);
+}
+
+.recipe-tabs button:focus-visible {
+  outline: 3px solid var(--pineapple);
+  outline-offset: 2px;
+}
+
 table.board {
   width: 100%;
   margin-top: 1.2rem;
@@ -1191,6 +1360,328 @@ table.board tr.flash td {
 @keyframes flash { from {
   background: var(--pineapple);
 }}
+
+/* ---------- account: KELE vouchers ---------- */
+.acc-note {
+  margin: 0.3rem 0 0 0.7rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.vouchers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0 2rem;
+}
+
+.voucher {
+  display: flex;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 1.1rem;
+  box-shadow: var(--soft);
+}
+
+.voucher-value {
+  display: grid;
+  place-items: center;
+  min-width: 5.5rem;
+  font: 800 2rem var(--display);
+  background: var(--pineapple);
+  border-right: 3px dashed var(--warmcream);
+}
+
+.voucher-body {
+  padding: 0.9rem 1.1rem;
+}
+
+.voucher-body h3 {
+  font-size: 1.15rem;
+}
+
+.voucher-reason,
+.voucher-status {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.voucher-code {
+  margin: 0.35rem 0 0.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.voucher.is-used {
+  opacity: 0.6;
+}
+
+.voucher.is-used .voucher-value {
+  background: var(--pastrycream);
+}
+
+/* ---------- admin dashboard ---------- */
+.admin {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.admin-wait {
+  padding: 3rem 0;
+  text-align: center;
+}
+
+.admin .panel input,
+.admin textarea,
+.admin input[type="search"] {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  color: var(--inkcharcoal);
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 0.8rem;
+}
+
+.admin textarea {
+  resize: vertical;
+}
+
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.admin-head h1 {
+  font-size: 2.4rem;
+}
+
+.admin-head p {
+  color: var(--muted);
+}
+
+.live {
+  font-weight: 700;
+  color: var(--pandandeep);
+}
+
+.live::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.35rem;
+  background: var(--pandan);
+  border-radius: 50%;
+}
+
+.live.off {
+  color: var(--jamred);
+}
+
+.live.off::before {
+  background: var(--jamred);
+}
+
+.admin .stat small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.admin-card {
+  min-width: 0; /* lets wide tables scroll inside the card instead of stretching the page */
+  padding: 1.4rem 1.5rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+}
+
+.admin-card.wide {
+  grid-column: 1 / -1;
+}
+
+.admin-card h2 {
+  font-size: 1.35rem;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.card-head input[type="search"] {
+  max-width: 16rem;
+}
+
+.card-note {
+  margin: 0.3rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.live-now {
+  margin: 1rem 0 0;
+}
+
+.count {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.admin table.board {
+  margin-top: 0;
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+
+.admin table.board td {
+  vertical-align: middle;
+}
+
+.code {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.two-lines small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--pastrycream);
+  border-radius: 999px;
+}
+
+.badge.ok {
+  color: var(--pandandeep);
+  background: rgba(118, 145, 92, 0.18);
+}
+
+.badge.warn {
+  color: var(--jamred);
+  background: rgba(169, 76, 66, 0.14);
+}
+
+.badge.muted {
+  color: var(--muted);
+}
+
+.btn-small {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.bars {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 4rem 1fr 2rem;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.bar-label {
+  color: var(--goldencrust);
+  letter-spacing: 0.05em;
+}
+
+.bar {
+  height: 1.1rem;
+  background: var(--warmcream);
+  border-radius: 999px;
+}
+
+.bar div {
+  height: 100%;
+  background: var(--pineapple);
+  border-radius: 999px;
+  transition: width 0.4s;
+}
+
+.bar-count {
+  font-weight: 700;
+  text-align: right;
+}
+
+.fact-row {
+  display: grid;
+  grid-template-columns: 9rem 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fact-row:last-child {
+  border-bottom: 0;
+}
+
+.fact-row h3 {
+  font-size: 1rem;
+}
+
+.fact-row p {
+  color: var(--muted);
+}
+
+.fact-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: 760px) {
+  .admin-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-card {
+    padding: 1.1rem;
+  }
+
+  .admin-head h1 {
+    font-size: 1.9rem;
+  }
+
+  .card-head input[type="search"] {
+    max-width: none;
+  }
+
+  .fact-row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}
 
 /* ---------- buttons ---------- */
 .btn, .btn-primary {
@@ -1262,7 +1753,7 @@ table.board tr.flash td {
   }
 
   header .logo img {
-    height: 56px;
+    height: 42px;
   }
 
   header .left-links {
@@ -1492,7 +1983,7 @@ table.board tr.flash td {
   }
 
   header .logo img {
-    height: 48px;
+    height: 38px;
   }
 
   .code-boxes input {

@@ -6,7 +6,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-        <title>BakeLab · Bake KELE Golden Pineapple Tarts in AR</title>
+        <title>BakeLab AR × KELE · Bake pineapple classics in AR, together</title>
         <link rel="stylesheet" href="style.css">
     </head>
 
@@ -15,8 +15,8 @@
         <header>
             <nav class="navbar">
                 <ul class="nav-links left-links">
-                    <li><a href="learn.html">Learn</a></li>
                     <li><a href="#play" data-play>Play</a></li>
+                    <li><a href="learn.html">Learn</a></li>
                 </ul>
                 <a href="index.html" class="logo">
                     <img src="images/bakelab-logo.png" alt="BakeLab logo">
@@ -29,25 +29,36 @@
         </header>
         <main>
             <section class="hero">
-                <div>
-                    <p class="eyebrow">BakeLab AR x KELE</p>
-                    <h1>Bake Singapore's favourite pineapple tart, <em>together.</em></h1>
-                    <p class="lead">One phone is your kitchen, Your friends' phones are the pantry. 
-                        Follow six steps, from the first pineapple slice to a golden bake.
-                    </p>
+                <div class="hero-copy">
+                    <div class="cobrand">
+                        <img class="cobrand-bl" src="images/bakelab-logo.png" alt="BakeLab AR">
+                        <span class="cobrand-x" aria-hidden="true">×</span>
+                        <img class="cobrand-kele" src="images/kele-logo.png" alt="KELE">
+                    </div>
+                    <h1>Bake KELE's pineapple classics in AR, <em>together.</em></h1>
+                    <p class="lead">BakeLab AR is a phone game where you bake KELE's golden pineapple balls and open-faced
+                        tarts on your own table, one real step at a time. This site is its companion: help a friend bake, learn the
+                        recipe, and keep your scores and rewards.</p>
+                    <ul class="hero-points">
+                        <li><strong>Be the pantry.</strong> Type the chef's kitchen code and your phone shows the ingredient they need.</li>
+                        <li><strong>Learn the bake.</strong> Six steps for each recipe, and what every ingredient does.</li>
+                        <li><strong>Climb the leaderboard.</strong> Live scores for balls and tarts, from every finished bake.</li>
+                        <li><strong>Earn KELE vouchers.</strong> Your first bake of each recipe earns $5 to use at a KELE counter.</li>
+                    </ul>
                     <div class="hero-cta">
-                        <a class="btn" href="#play" data-play>Play now</a>
+                        <a class="btn" href="#play" data-play>Join a kitchen</a>
                         <a class="btn btn-ghost" href="learn.html">Learn the steps</a>
                     </div>
                 </div>
                 <div class="hero-art" aria-hidden="true">
                     <div class="tart"></div>
+                    <div class="phone-mock"><img src="images/phone-helper.jpg" alt=""></div>
                     <div class="ticket">
-                        <p>Session Code</p>
+                        <p>Kitchen code</p>
                         <div class="ticket-code"><span>K</span><span>7</span><span>Q</span><span>M</span></div>
                         <p>3 friends in the pantry</p>
                     </div>
-                    <div class="float-chip">Butter · needed now</div>
+                    <div class="float-chip">Sugar · needed now</div>
                 </div>
             </section>
 
@@ -65,6 +76,10 @@
                 <div class="band-inner">
                     <p class="eyebrow">Live leaderboard</p>
                     <h2>Top bakers</h2>
+                    <div class="recipe-tabs" id="board-tabs" aria-label="Choose a recipe">
+                        <button type="button" data-recipe="golden_ball" aria-selected="true">Pineapple balls</button>
+                        <button type="button" data-recipe="open_tart" aria-selected="false">Pineapple tarts</button>
+                    </div>
                     <div id="board"><p class="empty">Loading...</p></div>
                 </div>
             </section>
@@ -80,7 +95,10 @@
                 </div>
             </section>
         </main>
-        <footer class="footer">BakeLab AR is a student concept inspired by KELE. It is not an official KELE product.</footer>
+        <footer class="footer">
+            <p>Made by Adam Clark and Isaiah Tsai for ITD &amp; DDA 2026. Code on GitHub: <a href="https://github.com/mxshiemellx/ITD-x-DDA-ASG1" target="_blank" rel="noopener">website</a> and <a href="https://github.com/adamjcc/ITD_DDA_ASG1" target="_blank" rel="noopener">AR game</a>.</p>
+            <p>BakeLab AR is a student concept inspired by KELE. It is not an official KELE product.</p>
+        </footer>
 
         <script type="module" src="nav.js"></script>
         <script type="module" src="play.js"></script>

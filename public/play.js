@@ -1,4 +1,5 @@
 import { INGREDIENTS } from "./ingredients.js";
+import { shortNameOf } from "./recipes.js";
 
 const CODE_LENGTH = 4;
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // same letters as Unity (no I, L, O, 0, 1)
@@ -272,7 +273,7 @@ function updatePantry() {
   $("#pantry-sub").textContent = state.solo
     ? "Choose an ingredient to show its marker."
     : k
-      ? `${k.hostName || "The chef"}'s kitchen · ${stepLine(k)}`
+      ? `${k.hostName || "The chef"} is baking ${shortNameOf(k.recipeId)} · ${stepLine(k)}`
       : "";
 
   const helpers = k && k.helpers ? Object.entries(k.helpers) : [];
