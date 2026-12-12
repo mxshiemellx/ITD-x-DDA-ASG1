@@ -10,8 +10,8 @@ Pineapple tarts are usually a Chinese New Year snack. KELE wants them to be a Si
 
 > BakeLab is a student concept inspired by [KELE](https://kele.sg). It is not affiliated with KELE.
 
-[**Live site:**](https://ajxit-itdxdda.web.app/)
-[**Unity game repo:**](https://github.com/adamjcc/ITD_DDA_ASG1)
+[**Live site:**](https://ajxit-itdxdda.web.app/)https://ajxit-itdxdda.web.app/
+[**Unity game repo:**](https://github.com/adamjcc/ITD_DDA_ASG1)https://github.com/adamjcc/ITD_DDA_ASG1
 
 ## Contents
 
@@ -565,8 +565,6 @@ Tick or untick these after your own testing.
 ---
 
 ## Submission checklist
-
-Replace `ProjectName` as your lecturer expects, for example `BakeLab`.
 
 | #   | File                                 | What it is                                                |
 | --- | ------------------------------------ | --------------------------------------------------------- |
