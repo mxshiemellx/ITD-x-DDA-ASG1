@@ -59,14 +59,14 @@ A website with two jobs:
 
 ## Features
 
-| Page                                | What it does                                                                                                                                           |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Page                                | What it does                                                                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Home** (`index.html`)             | Intro, how a bake works, a **live leaderboard** with a tab per recipe (balls, tarts) and a live **announcement strip**, both read from Firebase         |
-| **Learn** (`learn.html`)            | The six steps of each recipe (tabs; `?recipe=open_tart` opens the tarts), loaded live from the database so they match the game (fallback: `recipes.js`)  |
-| **Play** (pop-up on every page)     | Enter the 4-character kitchen code, browse the pantry carousel, pick an ingredient, and show its marker full screen. It updates live as the chef plays |
-| **Shop**                            | Links out to [kele.sg](https://kele.sg)                                                                                                                |
-| **Log in / Sign up** (`login.html`) | Email and password accounts shared with the Unity game, plus forgot password                                                                           |
-| **Account** (`account.html`)        | Profile, best stats and recent bakes, saved by the game                                                                                                |
+| **Learn** (`learn.html`)            | The six steps of each recipe (tabs; `?recipe=open_tart` opens the tarts), loaded live from the database so they match the game (fallback: `recipes.js`) |
+| **Play** (pop-up on every page)     | Enter the 4-character kitchen code, browse the pantry carousel, pick an ingredient, and show its marker full screen. It updates live as the chef plays  |
+| **Shop**                            | Links out to [kele.sg](https://kele.sg)                                                                                                                 |
+| **Log in / Sign up** (`login.html`) | Email and password accounts shared with the Unity game, plus forgot password                                                                            |
+| **Account** (`account.html`)        | Profile, best stats and recent bakes, saved by the game                                                                                                 |
 
 **Inside the Play pop-up**
 
@@ -83,18 +83,18 @@ A website with two jobs:
 
 ## Content displayed
 
-| Content                                                                      | Where it comes from                                       | Shown on                            |
-| ---------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------- |
+| Content                                                                      | Where it comes from                                           | Shown on                            |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------------- |
 | Recipe name, steps, instructions, ingredient chips                           | `recipes/{golden_ball, open_tart}` (fallback in `recipes.js`) | Learn                               |
-| Ingredient names, steps, descriptions                                        | `ingredients.js` (built in)                               | Play pop-up cards                   |
-| Ingredient fun facts                                                         | `ingredients/{id}/fact` (fallback in `ingredients.js`)    | Play pop-up cards and marker screen |
-| Live kitchen state: step, needed, added, used, in view, helpers, result      | `kitchens/{code}`                                         | Play pop-up                         |
-| Top 10 bakers: rank, name, stars, time, score                                | `leaderboard/{golden_ball, open_tart}`                    | Home                                |
-| Announcement text                                                            | `config`                                                  | Home                                |
-| Username, email, best stats, recent bakes                                    | `players/{uid}` (email comes from Firebase Auth)          | Account page, navbar                |
-| "How a bake works" and the KELE story (since 1983, Jurong West to Chinatown) | Written for this site                                     | Home                                |
-| Ingredient card art, AR markers, KELE logo                                   | Image files in the repo                                   | Pop-up, navbar                      |
-| Shop                                                                         | Link to [kele.sg](https://kele.sg)                        | Navbar and Home                     |
+| Ingredient names, steps, descriptions                                        | `ingredients.js` (built in)                                   | Play pop-up cards                   |
+| Ingredient fun facts                                                         | `ingredients/{id}/fact` (fallback in `ingredients.js`)        | Play pop-up cards and marker screen |
+| Live kitchen state: step, needed, added, used, in view, helpers, result      | `kitchens/{code}`                                             | Play pop-up                         |
+| Top 10 bakers: rank, name, stars, time, score                                | `leaderboard/{golden_ball, open_tart}`                        | Home                                |
+| Announcement text                                                            | `config`                                                      | Home                                |
+| Username, email, best stats, recent bakes                                    | `players/{uid}` (email comes from Firebase Auth)              | Account page, navbar                |
+| "How a bake works" and the KELE story (since 1983, Jurong West to Chinatown) | Written for this site                                         | Home                                |
+| Ingredient card art, AR markers, KELE logo                                   | Image files in the repo                                       | Pop-up, navbar                      |
+| Shop                                                                         | Link to [kele.sg](https://kele.sg)                            | Navbar and Home                     |
 
 ---
 
@@ -394,15 +394,15 @@ Any static host works (GitHub Pages, Firebase Hosting, Netlify). Upload every fi
 
 **Make sure the export includes sample data for:**
 
-| Node                      | What to include                                                                                                 |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `players`                 | At least two players, one of them with `recent` bakes                                                           |
-| `leaderboard/{recipeId}`  | 3 to 5 entries per recipe (`golden_ball`, `open_tart`): `username`, `bestStars`, `bestTimeSec`, `score`        |
-| `config`                  | `announcement` text and `announcementOn: true`                                                                  |
-| `ingredients`             | All six ingredients with a `fact`                                                                               |
-| `recipes/{recipeId}`      | `golden_ball` and `open_tart`: `name`, `enabled` and the six `steps`                                            |
-| `admins`                  | Our two admin accounts (AdminStaff11 and AdamJC123), so the dashboard works straight after an import            |
-| `kitchens`                | One sample kitchen (see below), added just before exporting, because real kitchens are deleted when a bake ends |
+| Node                     | What to include                                                                                                 |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `players`                | At least two players, one of them with `recent` bakes                                                           |
+| `leaderboard/{recipeId}` | 3 to 5 entries per recipe (`golden_ball`, `open_tart`): `username`, `bestStars`, `bestTimeSec`, `score`         |
+| `config`                 | `announcement` text and `announcementOn: true`                                                                  |
+| `ingredients`            | All six ingredients with a `fact`                                                                               |
+| `recipes/{recipeId}`     | `golden_ball` and `open_tart`: `name`, `enabled` and the six `steps`                                            |
+| `admins`                 | Our two admin accounts (AdminStaff11 and AdamJC123), so the dashboard works straight after an import            |
+| `kitchens`               | One sample kitchen (see below), added just before exporting, because real kitchens are deleted when a bake ends |
 
 Example player:
 
@@ -570,14 +570,14 @@ Tick or untick these after your own testing.
 
 ## Submission checklist
 
-| #   | File                                 | What it is                                                |
-| --- | ------------------------------------ | --------------------------------------------------------- |
-| 1   | `DDA_Asg1_GithubLink.txt`            | Link to this repository (and the live website, if hosted) |
-| 2   | `DDA_Asg1_ProjectName_Web.zip`       | Zip of this website                                       |
-| 3   | `DDA_Asg1_ProjectName_Video.mp4`     | Real-time demo (see the video guide above)                |
-| 4   | `DDA_Asg1_ProjectName_Database.json` | JSON export with sample data                              |
-| 5   | `DDA_Asg1_Readme.pdf`                | This readme exported as a PDF                             |
-| 6   | `DDA_Asg1_FeatureChecklist.pdf`      | The completed feature checklist                           |
+| #   | File                             | What it is                                                |
+| --- | -------------------------------- | --------------------------------------------------------- |
+| 1   | `DDA_Asg1_GithubLink.txt`        | Link to this repository (and the live website, if hosted) |
+| 2   | `DDA_Asg1_BakeLab_Web.zip`       | Zip of this website                                       |
+| 3   | `DDA_Asg1_BakeLab_Video.mp4`     | Real-time demo (see the video guide above)                |
+| 4   | `DDA_Asg1_BakeLab_Database.json` | JSON export with sample data                              |
+| 5   | `DDA_Asg1_Readme.pdf`            | This readme exported as a PDF                             |
+| 6   | `DDA_Asg1_FeatureChecklist.pdf`  | The completed feature checklist                           |
 
 ---
 
